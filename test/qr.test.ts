@@ -165,13 +165,16 @@ describe('QR codes for sign-in and apps', () => {
     const r = scan(QR.deviceCode);
     assert.equal(r.payload?.kind, 'sign-in-code');
     assert.equal(does(r), 'Opens a Microsoft page where you type a sign-in code');
-    assert.equal(r.display, 'medium');
-    assert.equal(r.links[0]?.open?.friction, 'confirm');
+    // A sign-in code page reached by scanning someone else's QR code is the classic device-code
+    // phishing path; engine 0.1.1 rates it high (it was medium before).
+    assert.equal(r.display, 'high');
+    assert.ok(r.reasons.some((x) => x.id === 'auth.device-code.from-qr'));
+    assert.equal(r.links[0]?.open?.friction, 'deliberate');
   });
 
-  test('device sign-in page with the code already filled in is high risk', () => {
+  test('device sign-in page with the code already filled in is critical', () => {
     const r = scan(QR.deviceCodePrefilled);
-    assert.equal(r.display, 'high');
+    assert.equal(r.display, 'critical');
     assert.equal(r.links[0]?.open?.friction, 'deliberate');
   });
 

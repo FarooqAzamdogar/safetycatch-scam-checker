@@ -172,12 +172,15 @@ describe('checking a message', () => {
     }
   });
 
-  test('app rule: a device sign-in code link inside a message is high risk', () => {
+  test('a device sign-in code link inside a message is at least high risk', () => {
     const r = checkText(MESSAGES.deviceCode, EN);
-    assert.equal(r?.display, 'high');
-    assert.equal(r?.reasons[0]?.id, 'app.code-link-in-message');
-    assert.equal(r?.reasons[0]?.about, 'microsoft.com');
+    // Engine 0.1.1 rates a sign-in code link sent in a message as critical on its own; the app's
+    // own rule (high) stays as a safety net for older engines.
+    assert.equal(r?.display, 'critical');
+    assert.ok(r?.reasons.some((x) => x.id === 'auth.device-code.from-message'));
+    assert.ok(r?.reasons.some((x) => x.id === 'app.code-link-in-message' && x.about === 'microsoft.com'));
     assert.ok(r?.reasons.some((x) => x.id === 'auth.device-code'));
+    assert.ok(!r?.reasons.some((x) => x.id.endsWith('.from-qr')), 'a pasted message must not be described as a QR code');
     assert.equal(r?.links[0]?.does, t('qr.does.signInCode', { provider: 'Microsoft' }));
     assert.equal(r?.links[0]?.open?.friction, 'deliberate');
   });
@@ -187,6 +190,7 @@ describe('checking a message', () => {
     assert.equal(r?.kind, 'link');
     assert.equal(r?.display, 'medium');
     assert.ok(!r?.reasons.some((x) => x.id === 'app.code-link-in-message'));
+    assert.ok(!r?.reasons.some((x) => x.id.endsWith('.from-qr')), 'a pasted link must not be described as a QR code');
     assert.equal(r?.links[0]?.open?.friction, 'confirm');
   });
 

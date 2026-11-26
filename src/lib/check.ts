@@ -220,6 +220,18 @@ function buildNotes(c: Combined, o: CheckOptions, capped: boolean, overLong: boo
   return notes;
 }
 
+/**
+ * Links that arrive by paste, share or message also go through the QR analyzer (it knows what a
+ * link DOES). Since engine 0.1.1 that analyzer adds findings that only apply to scanned codes
+ * (rule ids ending in ".from-qr"). Drop them here so a pasted link is never described as coming
+ * from a QR code; the level then follows the remaining findings.
+ */
+function notFromQr(v: Verdict): Verdict {
+  const findings = v.findings.filter((f) => !f.ruleId.endsWith('.from-qr'));
+  if (findings.length === v.findings.length) return v;
+  return { ...v, findings, level: findings.length > 0 ? maxLevel(...findings.map((f) => f.severity)) : 'safe' };
+}
+
 function partialReason(o: CheckOptions): Reason {
   return { id: 'app.partial-check', severity: 'low', title: o.t('reason.partial.title'), detail: o.t('reason.partial.detail'), origin: 'app' };
 }
@@ -245,7 +257,7 @@ export function checkText(input: string, o: CheckOptions): CheckResult | null {
     const about = view.domain || safeSlice(view.shown, 60);
     // The QR analyzer also knows what certain web links DO (link a device,
     // connect a wallet, download an app file), so every link goes through it too.
-    const verdicts = [loc(analyzeUrl(url)), loc(analyzeAuthFlow(url)), loc(analyzeQrPayload(url))];
+    const verdicts = [loc(analyzeUrl(url)), loc(analyzeAuthFlow(url)), notFromQr(loc(analyzeQrPayload(url)))];
     for (const verdict of verdicts) parts.push({ verdict, origin: 'link', about });
     let level = maxLevel(...verdicts.map((v) => v.level));
     if (!single && verdicts.some((v) => v.meta?.['flow'] === 'device-code')) {
@@ -267,7 +279,7 @@ export function checkText(input: string, o: CheckOptions): CheckResult | null {
     const worse = levelRank(url.level) > levelRank(qr.level);
     parts.push({ verdict: qr, origin: 'link', about });
     if (worse) parts.push({ verdict: url, origin: 'link', about });
-    const payload = describePayload(raw, qr, o.t, { dangerous: worse && levelRank(url.level) >= levelRank('medium') });
+    const payload = describePayload(raw, qr, o.t, { dangerous: isCodeRunningLink(qr) || (worse && levelRank(url.level) >= levelRank('medium')) });
     pending.push({ view: describeLink(raw), level: worse ? url.level : qr.level, incomplete: isIncomplete(qr) || (worse && isIncomplete(url)), payload, neverOpen: payload.neverOpen });
   };
 
@@ -318,6 +330,15 @@ export function checkText(input: string, o: CheckOptions): CheckResult | null {
   };
 }
 
+/**
+ * True when the engine itself says a payload runs code or opens a system tool instead of a page
+ * (javascript:, data:, file:, search-ms: ...). Engine 0.1.1 and later mark these directly; older
+ * engines rated them "opens an app", which the link-analyzer comparison below still covers.
+ */
+function isCodeRunningLink(v: Verdict): boolean {
+  return v.meta?.['type'] === 'dangerous-link' || v.findings.some((f) => f.ruleId === 'qr.dangerous-link');
+}
+
 /** Check a decoded QR payload. Always returns a result (an empty code is a result too). */
 export function checkQr(input: string, o: CheckOptions): CheckResult {
   const overLong = input.length > MAX_INPUT_CHARS;
@@ -335,8 +356,8 @@ export function checkQr(input: string, o: CheckOptions): CheckResult {
   }
 
   const parts: Part[] = [{ verdict: qr, origin: 'qr' }];
-  let dangerous = false;
-  if (hasScheme && (type === 'text' || qr.findings.some((f) => f.ruleId === 'qr.app-link'))) {
+  let dangerous = isCodeRunningLink(qr);
+  if (!dangerous && hasScheme && (type === 'text' || qr.findings.some((f) => f.ruleId === 'qr.app-link'))) {
     // The QR analyzer treats every unknown scheme as "opens an app". The link
     // analyzer knows the dangerous ones (javascript:, data:, file:...).
     const url = loc(analyzeUrl(payload));
