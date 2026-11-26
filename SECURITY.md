@@ -1,6 +1,6 @@
 # Security policy
 
-ActionGuard Mobile reads hostile content (scam messages, links, QR codes, pictures) for people who are not technical, and promises that what they check never leaves their device. We take both seriously.
+SafetyCatch Mobile reads hostile content (scam messages, links, QR codes, pictures) for people who are not technical, and promises that what they check never leaves their device. We take both seriously.
 
 ## Reporting a vulnerability
 
@@ -14,7 +14,7 @@ Report privately through **GitHub private vulnerability reporting**: open the re
 
 We aim to acknowledge reports within 7 days and to agree a disclosure date with you, normally within 90 days. We will credit you in the CHANGELOG unless you prefer otherwise.
 
-If the problem is in the detection rules or in an analyzer, it probably belongs to [actionguard-engine](../actionguard-engine/SECURITY.md); report it there, or here if you are not sure.
+If the problem is in the detection rules or in an analyzer, it probably belongs to [safetycatch-engine](../safetycatch-engine/SECURITY.md); report it there, or here if you are not sure.
 
 ## Supported versions
 
@@ -34,7 +34,7 @@ Only the latest release receives fixes.
 - A dangerous QR payload that is described as harmless (for example a device-linking or wallet code shown as plain text).
 - Shared content that stays in the address, the browser history or storage longer than described, or that is forwarded to a server by the service worker.
 - A crafted picture or text that makes the app hang or use excessive memory.
-- Supply-chain concerns with the two runtime dependencies (`actionguard-engine`, `qr`).
+- Supply-chain concerns with the two runtime dependencies (`safetycatch-engine`, `qr`).
 
 Plain detection misses (a scam text the rules do not catch) are not vulnerabilities, but they are very welcome as normal issues in the engine repository, with a defanged sample.
 

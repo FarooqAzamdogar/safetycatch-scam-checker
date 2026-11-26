@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 // Request policy of the service worker, kept pure so it can be unit-tested.
@@ -47,9 +47,9 @@ export function classifyRequest(url: string, scopeUrl: string, method: string, m
   return page === '/' || page === '' || page === '/index.html' || page === `/${SHARE_ACTION}` ? 'navigate' : 'cache-first';
 }
 
-export const CACHE_PREFIX = 'ag-mobile-';
+export const CACHE_PREFIX = 'safetycatch-scam-checker-';
 /** Private cache where a share waits until the page reads it. It is never part of the offline copy of the app. */
-export const SHARE_CACHE = 'ag-mobile-share-v1';
+export const SHARE_CACHE = 'safetycatch-scam-checker-share-v1';
 /** Cache keys (relative to the scope) used for a stored share. */
 export const SHARE_META_KEY = '__share__/meta.json';
 

@@ -1,4 +1,4 @@
-# Deploying ActionGuard Mobile
+# Deploying SafetyCatch Mobile
 
 The build output (`dist/`) is a plain static site. Any host that serves files over **HTTPS** works. Nothing has been deployed yet; these are the steps for whoever does it.
 
@@ -15,11 +15,11 @@ The host does **not** need to answer the share target (`POST ./share-target`). T
 
 ## Build
 
-Both repositories must sit side by side, because the app uses the engine from `../actionguard-engine`:
+Both repositories must sit side by side, because the app uses the engine from `../safetycatch-engine`:
 
 ```bash
-cd actionguard-engine && pnpm install --frozen-lockfile && pnpm run build && cd ..
-cd actionguard-mobile && pnpm install --frozen-lockfile && pnpm run check      # typecheck, tests, build -> dist/
+cd safetycatch-engine && pnpm install --frozen-lockfile && pnpm run build && cd ..
+cd safetycatch-scam-checker && pnpm install --frozen-lockfile && pnpm run check      # typecheck, tests, build -> dist/
 pnpm run smoke                                         # optional: real-browser test (needs Chrome or Edge)
 ```
 
@@ -50,7 +50,7 @@ The app will be at `https://<owner>.github.io/<repository>/`. A project site liv
 For other servers, send the same headers. They are listed in `src/app/csp.ts`. Example for nginx:
 
 ```nginx
-location /actionguard/ {
+location /safetycatch/ {
   add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; frame-ancestors 'none'" always;
   add_header Referrer-Policy "no-referrer" always;
   add_header X-Content-Type-Options "nosniff" always;
@@ -68,7 +68,7 @@ Turn off access logs for this site if you can, or at least do not log query stri
 
 The camera and installing need HTTPS, so `pnpm run serve` on your computer is not enough for a phone on the same network. Options:
 
-- **Android, USB:** connect the phone, open `chrome://inspect/#devices` on the computer, add a port forwarding rule `8080 -> localhost:8080`, run `pnpm run serve`, and open `http://localhost:8080/` in Chrome on the phone. `localhost` is a secure context, so the camera, the clipboard and offline mode work. Whether Chrome installs a full app (which is what puts ActionGuard into the Share menu) from `localhost` has not been tried; to test sharing, use a real HTTPS address.
+- **Android, USB:** connect the phone, open `chrome://inspect/#devices` on the computer, add a port forwarding rule `8080 -> localhost:8080`, run `pnpm run serve`, and open `http://localhost:8080/` in Chrome on the phone. `localhost` is a secure context, so the camera, the clipboard and offline mode work. Whether Chrome installs a full app (which is what puts SafetyCatch into the Share menu) from `localhost` has not been tried; to test sharing, use a real HTTPS address.
 - **Any phone:** deploy to a private preview address of your static host and use that.
 
 ## Updating

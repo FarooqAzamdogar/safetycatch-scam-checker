@@ -1,9 +1,9 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import type { Finding, RiskLevel, Verdict } from 'actionguard-engine';
+import type { Finding, RiskLevel, Verdict } from 'safetycatch-engine';
 import { checkText, combineVerdicts, displayLevel, MAX_ADVICE, MAX_INPUT_CHARS, type Part, type Reason, worseLevel } from '../src/lib/check.ts';
 import { MAX_LINKS } from '../src/lib/links.ts';
 import { EN, LINKS, MESSAGES, QR, t } from './helpers/samples.ts';

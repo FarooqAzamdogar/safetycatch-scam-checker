@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 import assert from 'node:assert/strict';
@@ -178,7 +178,7 @@ describe('service worker request policy', () => {
 
   test('old app caches are deleted, the current one and the share stash are kept', () => {
     const current = cacheName('0.1.0-abc');
-    const keys = [current, cacheName('0.0.9-old'), SHARE_CACHE, 'someone-elses-cache', 'ag-photo-1'];
+    const keys = [current, cacheName('0.0.9-old'), SHARE_CACHE, 'someone-elses-cache', 'safetycatch-photo-1'];
     assert.deepEqual(staleCaches(keys, current), [cacheName('0.0.9-old')]);
   });
 

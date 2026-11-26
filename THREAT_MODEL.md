@@ -1,6 +1,6 @@
 # Threat model
 
-ActionGuard Mobile is a web app that reads hostile content (scam messages, links, QR codes, pictures) on behalf of people who are not technical, and tells them what it will do. This page lists what it protects, from whom, and what it does not cover.
+SafetyCatch Mobile is a web app that reads hostile content (scam messages, links, QR codes, pictures) on behalf of people who are not technical, and tells them what it will do. This page lists what it protects, from whom, and what it does not cover.
 
 ## What we protect
 
@@ -47,7 +47,7 @@ ActionGuard Mobile is a web app that reads hostile content (scam messages, links
 **Shares**
 
 - A share arrives as a POST handled inside the browser by the service worker. The text never appears in the address. It waits in a private cache for at most ten minutes and is deleted when read.
-- A link of the form `?text=…` is also accepted. The text is taken out of the address immediately. Someone could send such a link pre-filled with harmless text to make the app show a clean result; the result screen therefore always shows what was checked and that it was "Shared to ActionGuard".
+- A link of the form `?text=…` is also accepted. The text is taken out of the address immediately. Someone could send such a link pre-filled with harmless text to make the app show a clean result; the result screen therefore always shows what was checked and that it was "Shared to SafetyCatch".
 
 **Local data**
 

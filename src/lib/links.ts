@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 // Finding links in untrusted text, removing duplicates, and preparing a link
@@ -6,7 +6,7 @@
 // (Unicode) form sits next to the real (Punycode) form, and every piece is
 // sanitised and capped.
 
-import { extractUrls, registrableDomain, toUnicodeHost } from 'actionguard-engine';
+import { extractUrls, registrableDomain, toUnicodeHost } from 'safetycatch-engine';
 import { stripInvisible, visible } from './text.ts';
 
 /** At most this many links are checked one by one. More than that is reported as a partial check. */

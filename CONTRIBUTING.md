@@ -1,4 +1,4 @@
-# Contributing to ActionGuard Mobile
+# Contributing to SafetyCatch Mobile
 
 Thank you for helping. This app is used by people who are not technical, often at a moment when someone is trying to cheat them. Two things come before everything else: **what they check never leaves their phone**, and **the app never tells them something is fine when it does not know**.
 
@@ -6,11 +6,11 @@ The suite-wide rules are in [../docs/CONVENTIONS.md](../docs/CONVENTIONS.md). Th
 
 ## Set up
 
-You need Node.js 22.18 or newer and the engine in the sibling folder (`../actionguard-engine`).
+You need Node.js 22.18 or newer and the engine in the sibling folder (`../safetycatch-engine`).
 
 ```bash
-cd ../actionguard-engine && pnpm install --frozen-lockfile && pnpm run build
-cd ../actionguard-mobile && pnpm install --frozen-lockfile
+cd ../safetycatch-engine && pnpm install --frozen-lockfile && pnpm run build
+cd ../safetycatch-scam-checker && pnpm install --frozen-lockfile
 pnpm run check      # typecheck, tests, build: must pass before you open a pull request
 pnpm run smoke      # real-browser test (Chrome or Edge); run it when you touch src/app/ or scripts/
 pnpm run serve      # try it at http://localhost:8080/
@@ -26,7 +26,7 @@ No native build tools are needed. TypeScript is run directly by Node (type strip
 | explain a new kind of QR code | `src/lib/qr-view.ts` (`describePayload`), a sample in `test/helpers/samples.ts`, a test in `test/qr.test.ts` |
 | change what can be opened | `src/lib/open-policy.ts`. The allowlist is short on purpose; say why in the pull request |
 | change a screen | `src/app/views/` and `src/app/styles.css` |
-| change detection itself | not here: that is [actionguard-engine](../actionguard-engine/) |
+| change detection itself | not here: that is [safetycatch-engine](../safetycatch-engine/) |
 
 Logic without the DOM goes in `src/lib/` and gets unit tests. `src/app/` holds only what needs a browser, and is covered by the smoke test.
 

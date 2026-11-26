@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- Switched from npm to pnpm 11 (`packageManager: pnpm@11.29.0`, `pnpm-lock.yaml`). pnpm keeps one shared copy of each package on disk and hard-links it into every project, which cut the suite's dependency footprint on a development PC. pnpm 11 is used because it is plain JavaScript; pnpm 12 ships an unsigned native executable. Dependency install scripts are not allowed to run (`pnpm-workspace.yaml`). Package scripts chain with `node --run`. The engine is now linked live (`link:../actionguard-engine`) instead of copied.
+- Switched from npm to pnpm 11 (`packageManager: pnpm@11.29.0`, `pnpm-lock.yaml`). pnpm keeps one shared copy of each package on disk and hard-links it into every project, which cut the suite's dependency footprint on a development PC. pnpm 11 is used because it is plain JavaScript; pnpm 12 ships an unsigned native executable. Dependency install scripts are not allowed to run (`pnpm-workspace.yaml`). Package scripts chain with `node --run`. The engine is now linked live (`link:../safetycatch-engine`) instead of copied.
 - CI uses `pnpm/action-setup` and current pinned versions of `actions/checkout` and `actions/setup-node`.
 
 ## [0.1.0] - 2026-11-26
@@ -16,7 +16,7 @@ First version. Not yet released or deployed; not yet tested on real phones (see 
 
 ### Added
 
-- **Share to check (Android):** Web Share Target in the manifest. "Share, then ActionGuard" from any app sends text, links and pictures to the app; the service worker receives them and never forwards them.
+- **Share to check (Android):** Web Share Target in the manifest. "Share, then SafetyCatch" from any app sends text, links and pictures to the app; the service worker receives them and never forwards them.
 - **Paste or type to check:** a large text box with a Paste button (clipboard, with a "paste by hand" fallback). Works on iPhone.
 - **Safe QR scanner:** camera scanning and "scan from a picture", using the browser's `BarcodeDetector` where it exists and the bundled pure-JavaScript `qr` decoder otherwise. Every decoded code is shown as "What this QR code does" (link a device, connect a wallet, pay someone, join Wi-Fi, sign-in code page, app file, and more) and is never opened automatically.
 - **One result screen:** a verdict as icon + words + colour, the top reasons, what to do, the website of every link shown prominently (with the decoded and the real form of international names), expandable details, and "Share this result" as text with untappable links.

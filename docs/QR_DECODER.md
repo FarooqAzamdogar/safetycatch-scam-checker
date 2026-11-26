@@ -1,6 +1,6 @@
 # Choosing the fallback QR decoder
 
-ActionGuard Mobile reads QR codes with the browser's own `BarcodeDetector` where it exists (Chrome on Android). Everywhere else (iPhone and iPad, Firefox, most desktop browsers) it needs a decoder that ships with the app. This page records how that decoder was chosen on 26 November 2026, following section 4 of the suite conventions: pure JavaScript or WebAssembly, permissive licence, maintained in the last 12 months, and justified.
+SafetyCatch Mobile reads QR codes with the browser's own `BarcodeDetector` where it exists (Chrome on Android). Everywhere else (iPhone and iPad, Firefox, most desktop browsers) it needs a decoder that ships with the app. This page records how that decoder was chosen on 26 November 2026, following section 4 of the suite conventions: pure JavaScript or WebAssembly, permissive licence, maintained in the last 12 months, and justified.
 
 **Choice: [`qr`](https://github.com/paulmillr/qr) 0.7.2 by Paul Miller (MIT OR Apache-2.0), decoder entry `qr/decode.js`.**
 

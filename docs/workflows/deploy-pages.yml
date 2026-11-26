@@ -30,26 +30,26 @@ jobs:
       # checked out side by side. Pin `ref` to the engine release you reviewed.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: actionguard-mobile
+          path: safetycatch-scam-checker
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ github.repository_owner }}/actionguard-engine
-          path: actionguard-engine
+          repository: ${{ github.repository_owner }}/safetycatch-engine
+          path: safetycatch-engine
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          package_json_file: actionguard-mobile/package.json
+          package_json_file: safetycatch-scam-checker/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
       - name: Build the engine
-        working-directory: actionguard-engine
+        working-directory: safetycatch-engine
         run: |
           pnpm install --frozen-lockfile
           pnpm run build
       - name: Check and build the app
-        working-directory: actionguard-mobile
+        working-directory: safetycatch-scam-checker
         run: |
           pnpm install --frozen-lockfile
           pnpm audit --prod
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: actionguard-mobile/dist
+          path: safetycatch-scam-checker/dist
 
   deploy:
     needs: build

@@ -1,7 +1,7 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
-// What ActionGuard is willing to open, and how much friction it puts in the way.
+// What SafetyCatch is willing to open, and how much friction it puts in the way.
 //
 // Rules:
 // - Nothing is ever opened automatically. Opening always starts with a tap.
@@ -10,7 +10,7 @@
 // - The riskier the verdict, the more deliberate the step: a plain tap, a
 //   confirmation, or a tick box plus a short wait ("escape hatch with friction").
 
-import type { RiskLevel } from 'actionguard-engine';
+import type { RiskLevel } from 'safetycatch-engine';
 
 /** The level shown to the person; `unknown` means the check could not finish. */
 export type DisplayLevel = RiskLevel | 'unknown';

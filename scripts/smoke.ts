@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 // End-to-end smoke test of the built app in a real headless browser (Chrome
@@ -141,7 +141,7 @@ async function main(): Promise<void> {
   };
 
   // Test pictures, drawn here by the test's own QR encoder (see test/helpers/qr-encode.ts).
-  const work = mkdtempSync(path.join(tmpdir(), 'ag-mobile-smoke-'));
+  const work = mkdtempSync(path.join(tmpdir(), 'safetycatch-scam-checker-smoke-'));
   const files = {
     deviceLink: path.join(work, 'qr-device-link.png'),
     plainUrl: path.join(work, 'qr-plain-url.png'),
@@ -345,7 +345,7 @@ async function main(): Promise<void> {
     };
     await postShare({ title: '', text: MESSAGES.bank, url: '' });
     check('shared text (POST, handled by the service worker offline) is checked', await waitFor(`${RESULT} && ${RESULT}.dataset.source === 'share' && ${RESULT}.dataset.kind === 'message'`, 30000), await level());
-    check('the address stays clean and the stored share is deleted', await evaluate<boolean>(`location.search === '' && caches.keys().then((keys) => !keys.includes('ag-mobile-share-v1'))`));
+    check('the address stays clean and the stored share is deleted', await evaluate<boolean>(`location.search === '' && caches.keys().then((keys) => !keys.includes('safetycatch-scam-checker-share-v1'))`));
     await postShare({ title: 'Photo', text: '', url: '' }, files.deviceLink);
     check('shared picture (POST) is scanned for QR codes', await waitFor(`${RESULT} && ${RESULT}.dataset.kind === 'qr' && ${RESULT}.dataset.source === 'share'`, 30000));
     check('the code in the shared picture is a "link a device" code: critical', (await level()) === 'critical' && (await evaluate<boolean>(`${RESULT}.querySelector('.payload').dataset.payload === 'device-link'`)));
@@ -478,15 +478,15 @@ async function main(): Promise<void> {
 
     // ---- 10. Optional history ----------------------------------------------------------------------------------------
     await goto('more', '#history-toggle');
-    check('history is off by default and nothing was stored by the checks above', await evaluate<boolean>(`!document.querySelector('#history-toggle').checked && localStorage.getItem('ag-mobile.history.v1') === null`));
+    check('history is off by default and nothing was stored by the checks above', await evaluate<boolean>(`!document.querySelector('#history-toggle').checked && localStorage.getItem('safetycatch-scam-checker.history.v1') === null`));
     await evaluate(`document.querySelector('#history-toggle').click()`);
     await checkText(MESSAGES.parcel);
     await goto('more', '#history-list');
-    const stored = await evaluate<string>(`localStorage.getItem('ag-mobile.history.v1') ?? ''`);
+    const stored = await evaluate<string>(`localStorage.getItem('safetycatch-scam-checker.history.v1') ?? ''`);
     check('with history on, a check is listed and only the minimum is stored', (await evaluate<number>(`document.querySelectorAll('#history-list li').length`)) === 1 && stored.includes('post-delivery-fee.example') && !stored.includes('parcel') && !stored.includes('/pay'), stored.slice(0, 120));
     await screenshot('10-more');
     await evaluate(`document.querySelector('#history-clear').click()`);
-    check('"Clear the history" empties the list and the storage', (await waitFor(`document.querySelector('#history-empty')`, 3000)) && (await evaluate<boolean>(`localStorage.getItem('ag-mobile.history.v1') === null`)));
+    check('"Clear the history" empties the list and the storage', (await waitFor(`document.querySelector('#history-empty')`, 3000)) && (await evaluate<boolean>(`localStorage.getItem('safetycatch-scam-checker.history.v1') === null`)));
     await evaluate(`document.querySelector('#history-toggle').click()`);
 
     // ---- 11. Console hygiene (before the deliberate CSP probes below) ------------------------------------------

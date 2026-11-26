@@ -32,7 +32,7 @@ Test messages (type or send them to yourself):
 
 - [ ] Open the app address in Chrome. The page loads and shows "Check a message or link".
 - [ ] **More** shows "Ready to work without the internet" within a few seconds.
-- [ ] Install: Chrome menu, then "Add to Home screen" or "Install app" (or the **Install ActionGuard** button under **More**). An icon with a white shield appears on the home screen.
+- [ ] Install: Chrome menu, then "Add to Home screen" or "Install app" (or the **Install SafetyCatch** button under **More**). An icon with a white shield appears on the home screen.
 - [ ] Long-press the icon: a shortcut "Scan a QR code safely" is offered and opens the scan screen.
 - [ ] Open the installed app. It opens without browser bars.
 
@@ -43,19 +43,19 @@ Test messages (type or send them to yourself):
 
 ### Share to check (the main Android path)
 
-- [ ] In the Messages app (SMS), long-press a message with M2, choose **Share**, choose **ActionGuard**. The app opens and shows the result "High risk" with "Shared to ActionGuard from another app".
+- [ ] In the Messages app (SMS), long-press a message with M2, choose **Share**, choose **SafetyCatch**. The app opens and shows the result "High risk" with "Shared to SafetyCatch from another app".
 - [ ] Same from WhatsApp (share a message with a link).
-- [ ] Same from Chrome (menu, **Share**, **ActionGuard**) on any web page. The page title and the link are checked.
+- [ ] Same from Chrome (menu, **Share**, **SafetyCatch**) on any web page. The page title and the link are checked.
 - [ ] Share a **screenshot or photo that shows QR code C** from the Gallery or Photos app. Result: critical, device link.
 - [ ] Share a photo without a QR code. The app says that no QR code was found and that it cannot read text inside pictures yet.
 - [ ] Share while the app is already open with another result on screen. The new result replaces it.
 - [ ] Share in flight mode. It still works.
 - [ ] After each share, the address bar (if visible) or **Details** shows no leftover of the shared text, and pressing Back does not repeat the check.
-- [ ] Time from tapping ActionGuard in the Share menu to the result. Write it down. (The first check after starting the app is the slowest; see the note below.)
+- [ ] Time from tapping SafetyCatch in the Share menu to the result. Write it down. (The first check after starting the app is the slowest; see the note below.)
 
 ### Paste
 
-- [ ] Copy M2 in another app. In ActionGuard tap **Paste**. Chrome may ask for permission to read the clipboard. The text appears; **Check it** gives "High risk".
+- [ ] Copy M2 in another app. In SafetyCatch tap **Paste**. Chrome may ask for permission to read the clipboard. The text appears; **Check it** gives "High risk".
 - [ ] Deny the clipboard permission. The app explains how to paste by hand, and that works.
 - [ ] M1 gives "No warning signs found"; M3 gives "High risk".
 
@@ -100,7 +100,7 @@ Sharing **to** a web app does not exist on iPhone. The paths to test are paste a
 
 ### Paste
 
-- [ ] Copy M2 in Messages. In ActionGuard tap **Paste**. iOS shows a small "Paste" bubble; tap it. The text appears. **Check it** gives "High risk".
+- [ ] Copy M2 in Messages. In SafetyCatch tap **Paste**. iOS shows a small "Paste" bubble; tap it. The text appears. **Check it** gives "High risk".
 - [ ] Press and hold in the box and choose Paste: also works.
 - [ ] The text box does not zoom the page when it gets the focus.
 

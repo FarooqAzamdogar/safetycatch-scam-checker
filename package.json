@@ -1,9 +1,9 @@
 {
-  "name": "actionguard-mobile",
+  "name": "safetycatch-scam-checker",
   "version": "0.1.0",
-  "description": "ActionGuard Mobile: check a message or link before you tap, and see what a QR code will do before anything opens. Installable, offline web app (PWA).",
+  "description": "SafetyCatch Mobile: check a message or link before you tap, and see what a QR code will do before anything opens. Installable, offline web app (PWA).",
   "license": "Apache-2.0",
-  "author": "The ActionGuard Authors",
+  "author": "The SafetyCatch Authors",
   "private": true,
   "type": "module",
   "engines": {
@@ -28,7 +28,7 @@
     "offline"
   ],
   "dependencies": {
-    "actionguard-engine": "link:../actionguard-engine",
+    "safetycatch-engine": "link:../safetycatch-engine",
     "qr": "0.7.2"
   },
   "devDependencies": {

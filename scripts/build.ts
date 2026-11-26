@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 // Builds the installable web app into dist/ (a static site for any HTTPS host).
@@ -10,7 +10,7 @@
 // content-based version. Then check the output: the page code must contain no
 // network or HTML-injection calls and no remote addresses.
 
-import { ENGINE_VERSION } from 'actionguard-engine';
+import { ENGINE_VERSION } from 'safetycatch-engine';
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
@@ -73,7 +73,7 @@ async function renderIndex(): Promise<string> {
 
 /** The notices and licence texts of everything that is shipped, as one text file. */
 async function licenseNotices(): Promise<string> {
-  const engine = path.join(ROOT, 'node_modules', 'actionguard-engine');
+  const engine = path.join(ROOT, 'node_modules', 'safetycatch-engine');
   const first = async (candidates: string[]): Promise<string> => {
     for (const file of candidates) {
       try {
@@ -88,11 +88,11 @@ async function licenseNotices(): Promise<string> {
 ${'='.repeat(79)}
 `;
   const parts: [string, string][] = [
-    ['ActionGuard Mobile: NOTICE', await readFile(path.join(ROOT, 'NOTICE'), 'utf8')],
-    ['actionguard-engine: NOTICE', await readFile(path.join(engine, 'NOTICE'), 'utf8')],
+    ['SafetyCatch Mobile: NOTICE', await readFile(path.join(ROOT, 'NOTICE'), 'utf8')],
+    ['safetycatch-engine: NOTICE', await readFile(path.join(engine, 'NOTICE'), 'utf8')],
     ['qr: MIT License', await readFile(path.join(ROOT, 'node_modules', 'qr', 'LICENSE-MIT'), 'utf8')],
     ['tldts and tldts-core: MIT License', await first([path.join(engine, 'node_modules', 'tldts', 'LICENSE'), path.join(ROOT, 'node_modules', 'tldts', 'LICENSE')])],
-    ['ActionGuard Mobile and actionguard-engine: Apache License 2.0', await readFile(path.join(ROOT, 'LICENSE'), 'utf8')],
+    ['SafetyCatch Mobile and safetycatch-engine: Apache License 2.0', await readFile(path.join(ROOT, 'LICENSE'), 'utf8')],
   ];
   return parts.map(([title, text]) => `${rule}${title}${rule}
 ${text.trim()}

@@ -1,5 +1,5 @@
-ActionGuard Mobile
-Copyright 2026 The ActionGuard Authors
+SafetyCatch Mobile
+Copyright 2026 The SafetyCatch Authors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
@@ -7,8 +7,8 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 Third-party software and data included in the built app (dist/)
 -------------------------------------------------------------------------------
 
-actionguard-engine 0.1.0 (the ActionGuard detection engine)
-  Copyright 2026 The ActionGuard Authors
+safetycatch-engine 0.1.0 (the SafetyCatch detection engine)
+  Copyright 2026 The SafetyCatch Authors
   License: Apache License, Version 2.0. Its detection rules and data are
   licensed under Creative Commons Attribution 4.0 International (CC-BY-4.0),
   https://creativecommons.org/licenses/by/4.0/
@@ -20,7 +20,7 @@ qr 0.7.2 (QR code decoder; only its decoder, qr/decode.js, is shipped)
   https://github.com/paulmillr/qr
   Included in dist/worker/qr-decode-*.js. No modifications.
 
-tldts and tldts-core 7.6.0 (dependency of actionguard-engine)
+tldts and tldts-core 7.6.0 (dependency of safetycatch-engine)
   Copyright (c) 2017 Thomas Parisot, 2018 Rémi Berson
   License: MIT
   https://github.com/remusao/tldts

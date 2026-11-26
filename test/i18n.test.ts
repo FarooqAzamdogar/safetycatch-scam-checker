@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { SUPPORTED_LOCALES } from 'actionguard-engine';
+import { SUPPORTED_LOCALES } from 'safetycatch-engine';
 import { ar } from '../src/lib/i18n/ar.ts';
 import { es } from '../src/lib/i18n/es.ts';
 import { fr } from '../src/lib/i18n/fr.ts';
@@ -65,8 +65,8 @@ describe('message catalogs', () => {
 
   test('every language keeps the product name unchanged', () => {
     for (const [code, catalog] of Object.entries(CATALOGS)) {
-      assert.ok(catalog['app.fullName'].includes('ActionGuard'), code);
-      assert.ok(catalog['more.installButton'].includes('ActionGuard'), code);
+      assert.ok(catalog['app.fullName'].includes('SafetyCatch'), code);
+      assert.ok(catalog['more.installButton'].includes('SafetyCatch'), code);
     }
   });
 

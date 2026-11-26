@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 // App start-up, navigation between the three screens, and the glue between
@@ -291,7 +291,7 @@ async function forgetStash(): Promise<void> {
   }
 }
 
-/** Handle "Share -> ActionGuard" (and links that carry text to check). Returns true when a check was started. */
+/** Handle "Share -> SafetyCatch" (and links that carry text to check). Returns true when a check was started. */
 async function handleLaunch(): Promise<boolean> {
   const launch = parseLaunch(location.search);
   if (launch.kind === 'none') return false;

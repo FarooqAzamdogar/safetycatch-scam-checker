@@ -1,7 +1,7 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
-// Opening a link or handing over to another app. ActionGuard never opens
+// Opening a link or handing over to another app. SafetyCatch never opens
 // anything by itself: every path here starts from a tap on a button, and the
 // riskier the verdict, the more deliberate the step.
 //

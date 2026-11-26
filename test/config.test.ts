@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 // The manifest, the Content Security Policy, the settings, and a few promises
@@ -26,11 +26,11 @@ const walk = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
 });
 
 describe('web app manifest', () => {
-  const manifest = buildManifest({ name: 'ActionGuard: check links and QR codes', description: 'd', scanShortcut: 'Scan' });
+  const manifest = buildManifest({ name: 'SafetyCatch: check links and QR codes', description: 'd', scanShortcut: 'Scan' });
   const share = manifest['share_target'] as { action: string; method: string; enctype: string; params: { title: string; text: string; url: string; files: { name: string; accept: string[] }[] } };
 
   test('is installable: name, start address, standalone display, icons', () => {
-    assert.equal(manifest['short_name'], 'ActionGuard');
+    assert.equal(manifest['short_name'], 'SafetyCatch');
     assert.equal(manifest['display'], 'standalone');
     const icons = manifest['icons'] as { src: string; sizes: string; purpose: string }[];
     assert.ok(icons.some((i) => i.sizes === '192x192' && i.purpose === 'any'));
@@ -137,7 +137,7 @@ describe('promises kept by the source code', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string; dependencies: Record<string, string> };
     assert.equal(pkg.version, VERSION);
     assert.ok(read('CHANGELOG.md').includes(`## [${VERSION}]`));
-    for (const [name, range] of Object.entries(pkg.dependencies)) assert.ok(/^(\d+\.\d+\.\d+|link:\.\.\/actionguard-engine)$/.test(range), `${name} must be pinned exactly`);
+    for (const [name, range] of Object.entries(pkg.dependencies)) assert.ok(/^(\d+\.\d+\.\d+|link:\.\.\/safetycatch-engine)$/.test(range), `${name} must be pinned exactly`);
   });
 });
 

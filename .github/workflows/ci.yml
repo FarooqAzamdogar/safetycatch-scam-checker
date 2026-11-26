@@ -18,42 +18,42 @@ jobs:
         node: [22, 24]
     steps:
       # The app uses the detection engine from a sibling folder
-      # ("actionguard-engine": "link:../actionguard-engine"), so both
+      # ("safetycatch-engine": "link:../safetycatch-engine"), so both
       # repositories are checked out side by side. This assumes the engine
       # repository has the same owner and is readable with the default token
       # (public, or the token is given access).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: actionguard-mobile
+          path: safetycatch-scam-checker
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ github.repository_owner }}/actionguard-engine
-          path: actionguard-engine
+          repository: ${{ github.repository_owner }}/safetycatch-engine
+          path: safetycatch-engine
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          package_json_file: actionguard-mobile/package.json
+          package_json_file: safetycatch-scam-checker/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
           cache-dependency-path: |
-            actionguard-mobile/pnpm-lock.yaml
-            actionguard-engine/pnpm-lock.yaml
+            safetycatch-scam-checker/pnpm-lock.yaml
+            safetycatch-engine/pnpm-lock.yaml
       - name: Build the engine
-        working-directory: actionguard-engine
+        working-directory: safetycatch-engine
         run: |
           pnpm install --frozen-lockfile
           pnpm run build
       - name: Install
-        working-directory: actionguard-mobile
+        working-directory: safetycatch-scam-checker
         run: pnpm install --frozen-lockfile
       - name: Typecheck, test and build
-        working-directory: actionguard-mobile
+        working-directory: safetycatch-scam-checker
         run: pnpm run check
       - name: Audit runtime dependencies
-        working-directory: actionguard-mobile
+        working-directory: safetycatch-scam-checker
         run: pnpm audit --prod
 
   # Real-browser smoke test (headless Chrome with a fake camera). It has only
@@ -66,31 +66,31 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: actionguard-mobile
+          path: safetycatch-scam-checker
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ github.repository_owner }}/actionguard-engine
-          path: actionguard-engine
+          repository: ${{ github.repository_owner }}/safetycatch-engine
+          path: safetycatch-engine
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          package_json_file: actionguard-mobile/package.json
+          package_json_file: safetycatch-scam-checker/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
       - name: Build the engine
-        working-directory: actionguard-engine
+        working-directory: safetycatch-engine
         run: |
           pnpm install --frozen-lockfile
           pnpm run build
       - name: Build the app
-        working-directory: actionguard-mobile
+        working-directory: safetycatch-scam-checker
         run: |
           pnpm install --frozen-lockfile
           pnpm run build
       - name: Smoke test
-        working-directory: actionguard-mobile
+        working-directory: safetycatch-scam-checker
         run: pnpm run smoke
         env:
           CHROME_PATH: /usr/bin/google-chrome

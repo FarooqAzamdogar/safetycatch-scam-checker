@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 // The web app manifest, built by code so that it can be tested and so that
@@ -44,7 +44,7 @@ export function buildManifest(text: ManifestText): Record<string, unknown> {
       { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
       { src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
     ],
-    // "Share -> ActionGuard" from any Android app. POST keeps the shared text
+    // "Share -> SafetyCatch" from any Android app. POST keeps the shared text
     // out of the address; the service worker handles it and never forwards it.
     share_target: {
       action: `./${SHARE_ACTION}`,

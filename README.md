@@ -1,12 +1,12 @@
-# ActionGuard Mobile
+# SafetyCatch Mobile
 
 **Check a message or link before you tap. See what a QR code will do before anything opens.**
 
-ActionGuard Mobile is the phone companion of the [ActionGuard](../README.md) suite: an installable, offline web app (PWA). It runs the suite's [detection engine](../actionguard-engine/) on your own phone and explains the result in plain language. Nothing you check ever leaves the device.
+SafetyCatch Mobile is the phone companion of the [SafetyCatch](../README.md) suite: an installable, offline web app (PWA). It runs the suite's [detection engine](../safetycatch-engine/) on your own phone and explains the result in plain language. Nothing you check ever leaves the device.
 
-- **Share to check (Android).** In WhatsApp, Messages or the browser, choose **Share**, then **ActionGuard**. The message and every link in it are checked and you get one clear verdict.
+- **Share to check (Android).** In WhatsApp, Messages or the browser, choose **Share**, then **SafetyCatch**. The message and every link in it are checked and you get one clear verdict.
 - **Paste to check (every phone, including iPhone).** A big text box and a **Paste** button.
-- **Safe QR scanner.** Point the camera at a code, or pick a photo or screenshot. ActionGuard tells you **what the code does** ("Links a new device to your WhatsApp account", "Asks you to pay 499.00 INR to Example Store", "Adds the Wi-Fi network “Cafe Guest”", "Opens a Microsoft page where you type a sign-in code") and never opens it by itself.
+- **Safe QR scanner.** Point the camera at a code, or pick a photo or screenshot. SafetyCatch tells you **what the code does** ("Links a new device to your WhatsApp account", "Asks you to pay 499.00 INR to Example Store", "Adds the Wi-Fi network “Cafe Guest”", "Opens a Microsoft page where you type a sign-in code") and never opens it by itself.
 
 **Status: 0.1.0, built and tested on a desktop computer only.** 252 unit tests and 69 real-browser smoke checks pass. It has **not** been tested on a real phone yet and has not been deployed. See [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md).
 
@@ -28,13 +28,13 @@ People who get texts, chat messages and QR codes and want a second opinion befor
 | no warning signs, low | one tap on **Open this link** |
 | medium, could not check | a dialog shows the destination and asks again |
 | high, critical | a dialog where you must tick "I understand the risk" and wait five seconds |
-| "link a device" codes, wallet and authenticator links, links that run code | never opened from ActionGuard |
+| "link a device" codes, wallet and authenticator links, links that run code | never opened from SafetyCatch |
 
 ## Install on a phone
 
 The app must first be put on an HTTPS web address ([docs/DEPLOY.md](docs/DEPLOY.md)). Then:
 
-- **Android (Chrome):** open the address, open the menu (three dots), choose **Add to Home screen** or **Install app**. After that ActionGuard appears in the **Share** menu of other apps.
+- **Android (Chrome):** open the address, open the menu (three dots), choose **Add to Home screen** or **Install app**. After that SafetyCatch appears in the **Share** menu of other apps.
 - **iPhone and iPad (Safari):** open the address, tap the Share button, choose **Add to Home Screen**. An iPhone does not show web apps in the Share menu, so use **Paste** and the QR scanner.
 
 The same instructions are in the app under **More**.
@@ -44,8 +44,8 @@ The same instructions are in the app under **More**.
 Requirements: Node.js 22.18 or newer, and the engine in the sibling folder.
 
 ```bash
-cd ../actionguard-engine && pnpm install --frozen-lockfile && pnpm run build     # once
-cd ../actionguard-mobile
+cd ../safetycatch-engine && pnpm install --frozen-lockfile && pnpm run build     # once
+cd ../safetycatch-scam-checker
 pnpm install --frozen-lockfile
 pnpm run check        # typecheck + 252 tests + build into dist/
 pnpm run serve        # http://localhost:8080/
@@ -143,7 +143,7 @@ Runtime (bundled into `dist/`):
 
 | Package | Version | Licence | Why |
 |---|---|---|---|
-| [actionguard-engine](../actionguard-engine/) | 0.1.0 (`file:../actionguard-engine`) | Apache-2.0, rules CC-BY-4.0 | All detection. Brings `tldts` 7.6.0 (MIT) with the Public Suffix List (MPL-2.0). |
+| [safetycatch-engine](../safetycatch-engine/) | 0.1.0 (`file:../safetycatch-engine`) | Apache-2.0, rules CC-BY-4.0 | All detection. Brings `tldts` 7.6.0 (MIT) with the Public Suffix List (MPL-2.0). |
 | [qr](https://github.com/paulmillr/qr) | 0.7.2 (exact) | MIT OR Apache-2.0 | QR decoder for browsers without a built-in one (iPhone, Firefox). Pure JavaScript, no dependencies, 17 kB gzip, last release 2026-09-28. Compared with four alternatives in [docs/QR_DECODER.md](docs/QR_DECODER.md). Only its decoder is shipped. |
 
 Development only: `typescript` 7.0.2, `esbuild` 0.28.2, `@types/node` 24.19.4. No test framework, no browser automation library (the smoke test speaks the DevTools Protocol directly), no UI framework.
@@ -160,4 +160,4 @@ Development only: `typescript` 7.0.2, `esbuild` 0.28.2, `@types/node` 24.19.4. N
 
 ## License
 
-Apache-2.0, see [LICENSE](LICENSE). Third-party notices: [NOTICE](NOTICE); the built app carries them as `licenses.txt`. Copyright 2026 The ActionGuard Authors.
+Apache-2.0, see [LICENSE](LICENSE). Third-party notices: [NOTICE](NOTICE); the built app carries them as `licenses.txt`. Copyright 2026 The SafetyCatch Authors.

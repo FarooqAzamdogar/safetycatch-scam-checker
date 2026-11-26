@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 // Local storage for the settings and the optional history. Storage can be
@@ -8,8 +8,8 @@
 import { type HistoryEntry, parseHistory, serializeHistory } from '../lib/history.ts';
 import { parseSettings, serializeSettings, type Settings } from '../lib/settings.ts';
 
-const SETTINGS_KEY = 'ag-mobile.settings.v1';
-const HISTORY_KEY = 'ag-mobile.history.v1';
+const SETTINGS_KEY = 'safetycatch-scam-checker.settings.v1';
+const HISTORY_KEY = 'safetycatch-scam-checker.history.v1';
 
 function read(key: string): string | null {
   try {

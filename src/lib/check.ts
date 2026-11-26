@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 // Runs the engine on what the person shared, pasted or scanned and combines
@@ -24,7 +24,7 @@ import {
   maxLevel,
   type RiskLevel,
   type Verdict,
-} from 'actionguard-engine';
+} from 'safetycatch-engine';
 import type { Translator } from './i18n/index.ts';
 import { describeLink, findAppLinks, findLinks, isSingleLink, linkKey, type LinkView, MAX_LINKS, schemeOf } from './links.ts';
 import { type DisplayLevel, type OpenAction, openActionFor, severityRank } from './open-policy.ts';
@@ -72,9 +72,9 @@ export interface LinkResult {
   does?: string;
   facts: Fact[];
   hint?: string;
-  /** How it may be opened, or null when ActionGuard will not open it. */
+  /** How it may be opened, or null when SafetyCatch will not open it. */
   open: OpenAction | null;
-  /** True when the screen should say that ActionGuard will not open it. */
+  /** True when the screen should say that SafetyCatch will not open it. */
   refused: boolean;
 }
 
@@ -101,7 +101,7 @@ export interface CheckResult {
   payload?: PayloadView;
   /** For QR codes that hand over to an app (call, text, payment): how it may be opened. */
   open: OpenAction | null;
-  /** For QR codes: true when the screen should say that ActionGuard will not open it. */
+  /** For QR codes: true when the screen should say that SafetyCatch will not open it. */
   refused: boolean;
   /** The checked input, kept in memory only so the result can be redone in another language. */
   input: string;

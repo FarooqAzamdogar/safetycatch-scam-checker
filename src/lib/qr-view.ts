@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 // "What this QR code does": turns the engine's verdict for a decoded payload
@@ -8,7 +8,7 @@
 // Everything a payload contains is hostile input. Every value returned here
 // has been passed through `visible()` and must be placed with `textContent`.
 
-import type { Finding, Verdict } from 'actionguard-engine';
+import type { Finding, Verdict } from 'safetycatch-engine';
 import type { Translator } from './i18n/index.ts';
 import { describeLink, schemeOf } from './links.ts';
 import { stripInvisible, visible } from './text.ts';
@@ -63,7 +63,7 @@ export interface PayloadView {
   facts: Fact[];
   /** Extra advice for this kind (for example: scan it from inside the real app). */
   hint?: string;
-  /** True when ActionGuard refuses to open this, whatever the address looks like. */
+  /** True when SafetyCatch refuses to open this, whatever the address looks like. */
   neverOpen: boolean;
   /** True when a normal scanner would open or start something for this payload. */
   opensSomething: boolean;

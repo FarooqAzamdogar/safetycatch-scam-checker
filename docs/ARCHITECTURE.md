@@ -1,6 +1,6 @@
 # Architecture
 
-ActionGuard Mobile is a static web app: a folder of files (`dist/`) that any HTTPS host can serve. There is no server-side code and no account. This page explains how the pieces fit, the rules the app adds on top of the engine, and the engine issues found while building it.
+SafetyCatch Mobile is a static web app: a folder of files (`dist/`) that any HTTPS host can serve. There is no server-side code and no account. This page explains how the pieces fit, the rules the app adds on top of the engine, and the engine issues found while building it.
 
 ## The pieces
 
@@ -11,7 +11,7 @@ ActionGuard Mobile is a static web app: a folder of files (`dist/`) that any HTT
  │ canvas, storage, open dialog        │              │ protocol.ts   one request at a time       │
  │                                     │ ◀─────────── │ check.ts      engine -> one result        │
  │ no engine, no decoder, no network   │   results    │ qr-view.ts    "what this QR code does"    │
- └──────────────┬──────────────────────┘              │ actionguard-engine                        │
+ └──────────────┬──────────────────────┘              │ safetycatch-engine                        │
                 │ register                            │ qr-decode.ts  bundled `qr` decoder,       │
                 ▼                                     │               loaded only when needed     │
                                                       └──────────────────────────────────────────┘
@@ -75,7 +75,7 @@ Only `http`, `https`, `tel`, `sms`, `mailto`, `geo` and `upi` can be opened at a
 
 The manifest declares one share target: `POST ./share-target`, `multipart/form-data`, with `title`, `text`, `url` and pictures. A POST keeps the shared text out of the address.
 
-1. Android sends the POST as a navigation. The service worker intercepts it (`classifyRequest` returns `share`), reads the form, stores the text and up to four pictures in a private cache (`ag-mobile-share-v1`) and answers with a redirect to `./?share-target=1`.
+1. Android sends the POST as a navigation. The service worker intercepts it (`classifyRequest` returns `share`), reads the form, stores the text and up to four pictures in a private cache (`safetycatch-scam-checker-share-v1`) and answers with a redirect to `./?share-target=1`.
 2. The page reads the stored share, deletes it, removes the flag from the address, and checks: pictures are searched for QR codes first, then the text is checked.
 3. A stored share older than ten minutes is ignored and deleted.
 

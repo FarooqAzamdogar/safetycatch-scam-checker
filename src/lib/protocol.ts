@@ -1,4 +1,4 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 // Messages between the page and its background worker, and the worker's
@@ -8,7 +8,7 @@
 //
 // The handler is a plain function so it can be tested in Node without a worker.
 
-import { analyzeMessage, analyzeQrPayload, analyzeUrl } from 'actionguard-engine';
+import { analyzeMessage, analyzeQrPayload, analyzeUrl } from 'safetycatch-engine';
 import { checkQr, type CheckResult, type CheckSource, checkText } from './check.ts';
 import { type Catalog, en, makeTranslator, type Translator } from './i18n/index.ts';
 import { severityRank } from './open-policy.ts';

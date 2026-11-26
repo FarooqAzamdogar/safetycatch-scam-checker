@@ -1,7 +1,7 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
-// Parsing of what other apps share to ActionGuard (Web Share Target), kept
+// Parsing of what other apps share to SafetyCatch (Web Share Target), kept
 // pure so it can be unit-tested. Two entry routes exist:
 //
 // 1. POST multipart (the route in the web app manifest). The service worker

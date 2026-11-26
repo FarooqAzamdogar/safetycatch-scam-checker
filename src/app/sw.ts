@@ -1,10 +1,10 @@
-// Copyright 2026 The ActionGuard Authors
+// Copyright 2026 The SafetyCatch Authors
 // SPDX-License-Identifier: Apache-2.0
 
 // Service worker. It does three things:
 //  1. Stores every file of the app at install time so the app works offline.
 //  2. Refuses every request to another server (second layer behind the CSP).
-//  3. Receives what other apps share ("Share -> ActionGuard"): it reads the
+//  3. Receives what other apps share ("Share -> SafetyCatch"): it reads the
 //     posted form itself, keeps it in a private cache for the page to pick up,
 //     and never forwards it anywhere.
 // The file list and version are injected at build time.
