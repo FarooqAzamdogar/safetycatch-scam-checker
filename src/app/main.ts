@@ -387,7 +387,6 @@ async function boot(): Promise<void> {
     main.textContent = makeTranslator(await loadCatalog(code))('app.framed');
     return;
   }
-  checker.start();
   void registerServiceWorker();
   await applyLocale();
   globalThis.addEventListener('hashchange', () => render());
@@ -406,9 +405,12 @@ async function boot(): Promise<void> {
     render(false);
   }
   // Prepare the engine in the background while the person is still reading the
-  // screen. After a share this is queued behind the check of what was shared,
-  // so the shared item is never kept waiting.
-  checker.warm();
+  // screen, but only after the first screen has been painted: the engine is
+  // about 170 kB (compressed) of script, several times the page itself, and on
+  // a cheap phone loading it competes with drawing the first screen. After a
+  // share the engine is already starting for the shared item, and this is
+  // queued behind that check, so the shared item is never kept waiting.
+  requestAnimationFrame(() => setTimeout(() => checker.warm(), 0));
 }
 
 void boot();

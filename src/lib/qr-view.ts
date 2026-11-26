@@ -14,7 +14,7 @@ import { describeLink, schemeOf } from './links.ts';
 import { stripInvisible, visible } from './text.ts';
 
 /** What kind of action a payload asks for. */
-export type PayloadKind =
+type PayloadKind =
   | 'device-link'
   | 'wallet-connect'
   | 'crypto-approval'

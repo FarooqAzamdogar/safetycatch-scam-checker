@@ -15,7 +15,8 @@
     "build": "node scripts/build.ts",
     "check": "node --run typecheck && node --run test && node --run build",
     "serve": "node scripts/serve.ts",
-    "smoke": "node scripts/smoke.ts"
+    "smoke": "node scripts/smoke.ts",
+    "knip": "node scripts/knip.ts"
   },
   "keywords": [
     "security",

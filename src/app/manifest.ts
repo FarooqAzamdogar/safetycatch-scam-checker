@@ -9,7 +9,7 @@ import { SHARE_ACTION } from '../lib/sw-logic.ts';
 import { APP_NAME } from '../version.ts';
 
 export const THEME_COLOR = '#0b5d5b';
-export const BACKGROUND_COLOR = '#f6f7f8';
+const BACKGROUND_COLOR = '#f6f7f8';
 
 export interface ManifestText {
   /** Full name shown at install time. */

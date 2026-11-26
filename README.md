@@ -8,7 +8,7 @@ SafetyCatch Mobile is the phone companion of the [SafetyCatch](../README.md) sui
 - **Paste to check (every phone, including iPhone).** A big text box and a **Paste** button.
 - **Safe QR scanner.** Point the camera at a code, or pick a photo or screenshot. SafetyCatch tells you **what the code does** ("Links a new device to your WhatsApp account", "Asks you to pay 499.00 INR to Example Store", "Adds the Wi-Fi network “Cafe Guest”", "Opens a Microsoft page where you type a sign-in code") and never opens it by itself.
 
-**Status: 0.1.0, built and tested on a desktop computer only.** 252 unit tests and 69 real-browser smoke checks pass. It has **not** been tested on a real phone yet and has not been deployed. See [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md).
+**Status: 0.1.0, built and tested on a desktop computer only.** 251 unit tests and 70 real-browser smoke checks pass. It has **not** been tested on a real phone yet and has not been deployed. See [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md).
 
 ## Who it is for
 
@@ -47,7 +47,7 @@ Requirements: Node.js 22.18 or newer, and the engine in the sibling folder.
 cd ../safetycatch-engine && pnpm install --frozen-lockfile && pnpm run build     # once
 cd ../safetycatch-scam-checker
 pnpm install --frozen-lockfile
-pnpm run check        # typecheck + 252 tests + build into dist/
+pnpm run check        # typecheck + 251 tests + build into dist/
 pnpm run serve        # http://localhost:8080/
 pnpm run smoke        # real-browser test; needs Chrome or Edge (set CHROME_PATH if it is not found)
 ```
@@ -108,7 +108,7 @@ Please read these. A tool that hides its limits is dangerous.
 - **Languages.** Everything except English is a machine translation that still needs review by native speakers, and many of the engine's explanations exist only in English (the app says so when that happens). The engine's rules know English best; message rules in other languages are partial.
 - **Not tested on real phones yet**, and not with screen readers on a phone. The camera preview under the strict media policy is verified only in Chrome, not in Safari. The "Update now" path (a new version replacing an old one) is not covered by the automated tests, and the path for Android's built-in QR detector has only been run with a stand-in detector.
 - **Opening an app link** (call, text, payment) hands over to whatever app your phone chooses. What happens when no such app is installed has not been tested.
-- The few rules the app adds on top of the engine (for example: a sign-in code link inside a message is high risk) can be wrong in both directions.
+- The few rules the app adds on top of the engine (for example: dangerous schemes in a QR code are rated like the link analyzer rates them) can be wrong in both directions.
 
 ## Languages
 
@@ -133,8 +133,8 @@ The page itself stays small; the engine runs in a background worker so that a sl
 
 ## Tests
 
-- **252 unit tests** (`node --test`, TypeScript run directly): share-target parsing, link extraction and de-duplication, safe link display, the combined verdict, a view-model for every kind of QR payload, the open policy, history capping, the share text, language catalogs (complete, same placeholders, really translated), the service-worker policy, the manifest and CSP, colour contrast in both themes, the fallback decoder and the still-picture strategy, and the worker's request handler.
-- **69 smoke checks** in headless Chrome (`pnpm run smoke`): installs and works offline; scam text is high and an ordinary message is safe; shares arrive by address (GET) and through the service worker (POST, text and picture) with the server switched off; QR pictures drawn by the test's own encoder are decoded by the bundled decoder and classified; **the camera path runs against Chrome's fake camera**; nothing opens without a tap and the friction dialog works; languages and right-to-left; no sideways scrolling at 320 px; history; the camera code and the decoder load only when needed; the path for browsers with their own QR detector (run with a stand-in detector); the CSP blocks every outbound request; no console errors.
+- **251 unit tests** (`node --test`, TypeScript run directly): share-target parsing, link extraction and de-duplication, safe link display, the combined verdict, a view-model for every kind of QR payload, the open policy, history capping, the share text, language catalogs (complete, same placeholders, really translated), the service-worker policy, the manifest and CSP, colour contrast in both themes, the fallback decoder and the still-picture strategy, and the worker's request handler.
+- **70 smoke checks** in headless Chrome (`pnpm run smoke`): installs and works offline; the engine worker starts only after the first paint; scam text is high and an ordinary message is safe; shares arrive by address (GET) and through the service worker (POST, text and picture) with the server switched off; QR pictures drawn by the test's own encoder are decoded by the bundled decoder and classified; **the camera path runs against Chrome's fake camera**; nothing opens without a tap and the friction dialog works; languages and right-to-left; no sideways scrolling at 320 px; history; the camera code and the decoder load only when needed; the path for browsers with their own QR detector (run with a stand-in detector); the CSP blocks every outbound request; no console errors.
 - The QR pictures in the tests come from a small encoder written for the tests (`test/helpers/qr-encode.ts`), checked bit for bit against an independent encoder, so the decoder is not tested with its own output.
 
 ## Dependencies

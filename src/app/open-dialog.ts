@@ -17,7 +17,7 @@ import { visible } from '../lib/text.ts';
 import { button, h, svgIcon } from './dom.ts';
 
 /** Open the address. The scheme is checked once more at the last moment. */
-export function openNow(action: OpenAction): void {
+function openNow(action: OpenAction): void {
   const target = openTarget(action.href);
   if (!target) return;
   const a = document.createElement('a');

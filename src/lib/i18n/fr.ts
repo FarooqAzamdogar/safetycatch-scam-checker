@@ -91,8 +91,6 @@ export const fr: Catalog = {
 
   'reason.partial.title': 'Tout n’a pas été vérifié',
   'reason.partial.detail': 'Le texte est trop long ou contient trop de liens pour être vérifié entièrement. Il pourrait y avoir quelque chose de risqué dans la partie non vérifiée.',
-  'reason.codeLinkSent.title': 'Un lien de code de connexion que quelqu’un vous a envoyé',
-  'reason.codeLinkSent.detail': 'Ce lien ouvre une vraie page de connexion où l’on saisit un code court. Si le lien ou le code vient de quelqu’un d’autre, le saisir connecte son appareil à votre compte.',
   'advice.fallback': 'Si vous ne vous y attendiez pas, demandez à l’expéditeur par un autre moyen avant de continuer.',
   'advice.ownScanner': 'Vous reliez votre propre ordinateur ? Scannez le code depuis l’application {app}, dans ses réglages d’appareils liés.',
 

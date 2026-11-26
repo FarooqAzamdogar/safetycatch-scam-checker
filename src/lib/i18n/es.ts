@@ -91,8 +91,6 @@ export const es: Catalog = {
 
   'reason.partial.title': 'No se revisó todo',
   'reason.partial.detail': 'El texto es demasiado largo o tiene demasiados enlaces para revisarlo por completo. Podría haber algo peligroso en la parte que no se revisó.',
-  'reason.codeLinkSent.title': 'Un enlace de código de inicio de sesión que alguien te envió',
-  'reason.codeLinkSent.detail': 'Este enlace abre una página real de inicio de sesión donde escribes un código corto. Si el enlace o el código vino de otra persona, al escribirlo su dispositivo entra en tu cuenta.',
   'advice.fallback': 'Si no esperabas esto, pregunta a quien lo envió por otro medio antes de continuar.',
   'advice.ownScanner': '¿Vas a vincular tu propia computadora? Escanea el código desde la aplicación {app}, en los ajustes de dispositivos vinculados.',
 

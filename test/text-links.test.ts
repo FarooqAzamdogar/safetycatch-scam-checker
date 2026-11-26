@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { APP_LINK_SCHEMES, dedupeLinks, describeLink, findAppLinks, findLinks, type FoundLink, isSingleLink, linkKey, MAX_LINKS, schemeOf } from '../src/lib/links.ts';
+import { dedupeLinks, describeLink, findAppLinks, findLinks, type FoundLink, isSingleLink, linkKey, MAX_LINKS, schemeOf } from '../src/lib/links.ts';
 import { defang, defangText, hasInvisible, isolate, safeSlice, stripInvisible, stripIsolates, visible } from '../src/lib/text.ts';
 import { LINKS, QR } from './helpers/samples.ts';
 
@@ -122,7 +122,7 @@ describe('finding links in text', () => {
   });
 });
 
-describe('app links inside messages', () => {
+describe('app links inside messages (found by the engine)', () => {
   test('finds device-linking and wallet links', () => {
     const text = `Tap to verify: ${QR.telegram} or scan ${QR.signal}. Wallet: ${QR.walletConnect}`;
     assert.deepEqual(findAppLinks(text), [QR.telegram, QR.signal, QR.walletConnect]);
@@ -136,10 +136,6 @@ describe('app links inside messages', () => {
     assert.deepEqual(findAppLinks('mytg://login?token=abcdef'), []);
     const many = Array.from({ length: 6 }, (_v, i) => `tg://login?token=token${i}`).join(' ');
     assert.equal(findAppLinks(many).length, 3);
-  });
-
-  test('every listed scheme is lower case', () => {
-    for (const s of APP_LINK_SCHEMES) assert.equal(s, s.toLowerCase());
   });
 });
 

@@ -18,35 +18,18 @@
 //
 // Set SMOKE_SCREENSHOTS=<folder> to save phone-sized screenshots.
 
-import { type ChildProcess, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { blank, encodeQr, paste, type Picture, renderQr } from '../test/helpers/qr-encode.ts';
 import { LINKS, MESSAGES, QR } from '../test/helpers/samples.ts';
 import { encodeY4m } from '../test/helpers/y4m.ts';
+import { launchBrowser } from './browser.ts';
 import { encodePng } from './png.ts';
 import { startServer } from './serve.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-
-function findBrowser(): string {
-  const candidates = [
-    process.env['CHROME_PATH'],
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    '/usr/bin/google-chrome',
-    '/usr/bin/google-chrome-stable',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  ];
-  for (const c of candidates) if (c && existsSync(c)) return c;
-  throw new Error('No Chrome or Edge found. Set CHROME_PATH.');
-}
 
 type Json = Record<string, unknown>;
 interface CdpEvent {
@@ -91,45 +74,6 @@ class Cdp {
   }
 }
 
-function launch(browser: string, profile: string, cameraFile: string): Promise<{ proc: ChildProcess; wsUrl: string }> {
-  const proc = spawn(
-    browser,
-    [
-      '--headless=new',
-      '--remote-debugging-port=0',
-      `--user-data-dir=${profile}`,
-      '--no-first-run',
-      '--no-default-browser-check',
-      '--disable-extensions',
-      '--disable-background-networking',
-      '--disable-component-update',
-      '--disable-sync',
-      '--enable-unsafe-swiftshader',
-      // A fake camera that plays a file, and no permission prompt for it.
-      '--use-fake-device-for-media-stream',
-      '--use-fake-ui-for-media-stream',
-      `--use-file-for-fake-video-capture=${cameraFile}`,
-      // Extra flags, for example SMOKE_CHROME_ARGS="--no-sandbox" inside containers.
-      ...(process.env['SMOKE_CHROME_ARGS'] ?? '').split(' ').filter((a) => a.length > 0),
-      'about:blank',
-    ],
-    { stdio: ['ignore', 'ignore', 'pipe'] },
-  );
-  return new Promise((resolve, reject) => {
-    let buf = '';
-    const timer = setTimeout(() => reject(new Error('browser did not start')), 30000);
-    proc.stderr?.on('data', (d: Buffer) => {
-      buf += d.toString();
-      const m = /DevTools listening on (ws:\/\/\S+)/.exec(buf);
-      if (m) {
-        clearTimeout(timer);
-        resolve({ proc, wsUrl: m[1] as string });
-      }
-    });
-    proc.on('exit', () => reject(new Error(`browser exited early: ${buf.slice(-500)}`)));
-  });
-}
-
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 const png = (p: Picture): Uint8Array => encodePng(p.width, p.height, p.data);
 
@@ -141,7 +85,8 @@ async function main(): Promise<void> {
   };
 
   // Test pictures, drawn here by the test's own QR encoder (see test/helpers/qr-encode.ts).
-  const work = mkdtempSync(path.join(tmpdir(), 'safetycatch-scam-checker-smoke-'));
+  // They get their own folder: the browser's own folder is made (and cleaned up) by launchBrowser.
+  const work = mkdtempSync(path.join(tmpdir(), 'safetycatch-scam-checker-files-'));
   const files = {
     deviceLink: path.join(work, 'qr-device-link.png'),
     plainUrl: path.join(work, 'qr-plain-url.png'),
@@ -169,9 +114,18 @@ async function main(): Promise<void> {
   const server = await startServer(path.join(ROOT, 'dist'), 0, '127.0.0.1');
   const appUrl = server.url.replace('localhost', '127.0.0.1');
   const origin = new URL(appUrl).origin;
-  const browserPath = findBrowser();
-  const { proc, wsUrl } = await launch(browserPath, path.join(work, 'profile'), files.camera);
-  const cdp = await Cdp.connect(wsUrl);
+  // The whole browser process tree is closed and its temporary profile deleted
+  // when the test passes, fails, throws or is stopped with Ctrl+C (scripts/browser.ts).
+  const browser = await launchBrowser('safetycatch-scam-checker-smoke-', [
+    '--enable-unsafe-swiftshader',
+    // A fake camera that plays a file, and no permission prompt for it.
+    '--use-fake-device-for-media-stream',
+    '--use-fake-ui-for-media-stream',
+    `--use-file-for-fake-video-capture=${files.camera}`,
+    // Extra flags, for example SMOKE_CHROME_ARGS="--no-sandbox" inside containers.
+    ...(process.env['SMOKE_CHROME_ARGS'] ?? '').split(' ').filter((a) => a.length > 0),
+  ]);
+  const cdp = await Cdp.connect(browser.wsUrl);
   let serverClosed = false;
   try {
     const { targetId } = (await cdp.send('Target.createTarget', { url: 'about:blank' })) as { targetId: string };
@@ -195,6 +149,10 @@ async function main(): Promise<void> {
         if (fake) globalThis.BarcodeDetector = class { static getSupportedFormats() { return Promise.resolve(['qr_code']); } detect() { return Promise.resolve([{ rawValue: fake }]); } };
         else delete globalThis.BarcodeDetector;
       } catch (e) { try { delete globalThis.BarcodeDetector; } catch (e2) {} }`,
+    });
+    // Note when the page starts its background worker (the detection engine), to check that this happens after the first paint.
+    await s('Page.addScriptToEvaluateOnNewDocument', {
+      source: `globalThis.__workerAt = null; { const W = globalThis.Worker; if (W) globalThis.Worker = class extends W { constructor(...a) { if (globalThis.__workerAt === null) globalThis.__workerAt = performance.now(); super(...a); } }; }`,
     });
 
     const shotDir = process.env['SMOKE_SCREENSHOTS'];
@@ -271,6 +229,11 @@ async function main(): Promise<void> {
     // ---- 1. First visit (online): install and store everything -------------------------
     await load(appUrl);
     check('app loads', await waitFor(`document.querySelector('#view-title')?.textContent === 'Check a message or link'`));
+    await waitFor(`globalThis.__workerAt !== null`, 10000);
+    // On a busy machine the paint timing entry can be recorded a moment after the page answers.
+    await waitFor(`performance.getEntriesByName('first-contentful-paint').length > 0`, 5000);
+    const paint = await evaluate<{ fcp: number | null; worker: number | null }>(`({ fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null, worker: globalThis.__workerAt })`);
+    check('the detection engine starts only after the first screen is painted', paint.fcp !== null && paint.worker !== null && paint.worker >= paint.fcp, `first paint ${Math.round(paint.fcp ?? -1)} ms, engine worker ${Math.round(paint.worker ?? -1)} ms`);
     check('service worker installed and offline copy stored', await waitFor(`document.documentElement.dataset.offlineReady === 'true'`, 30000));
     check('built-in barcode detector is absent, so the bundled decoder is the one under test', await evaluate<boolean>(`typeof BarcodeDetector === 'undefined'`));
     const manifest = (await s('Page.getAppManifest')) as { url: string; errors: unknown[]; data?: string };
@@ -525,17 +488,13 @@ async function main(): Promise<void> {
     check('background worker has no network functions', networkFunctions === 'undefined,undefined,undefined,undefined', networkFunctions);
   } finally {
     cdp.close();
-    proc.kill();
+    const left = await browser.close();
+    if (left.length > 0) console.error(`Cleanup problem: ${left.join('; ')}`);
     if (!serverClosed) await server.close();
-    await sleep(500);
-    try {
-      rmSync(work, { recursive: true, force: true });
-    } catch {
-      /* the browser may still hold files on Windows */
-    }
+    rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
   const failed = results.filter((r) => !r.ok);
-  console.log(`\n${results.length - failed.length}/${results.length} smoke checks passed (${path.basename(browserPath)}).`);
+  console.log(`\n${results.length - failed.length}/${results.length} smoke checks passed (${browser.name}).`);
   if (failed.length > 0) process.exitCode = 1;
 }
 

@@ -9,6 +9,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Switched from npm to pnpm 11 (`packageManager: pnpm@11.29.0`, `pnpm-lock.yaml`). pnpm keeps one shared copy of each package on disk and hard-links it into every project, which cut the suite's dependency footprint on a development PC. pnpm 11 is used because it is plain JavaScript; pnpm 12 ships an unsigned native executable. Dependency install scripts are not allowed to run (`pnpm-workspace.yaml`). Package scripts chain with `node --run`. The engine is now linked live (`link:../safetycatch-engine`) instead of copied.
 - CI uses `pnpm/action-setup` and current pinned versions of `actions/checkout` and `actions/setup-node`.
+- The detection engine's worker (about 170 kB compressed) now starts after the first screen is painted instead of before it, and choosing a language no longer starts it. The smoke test checks this (`docs/PERFORMANCE.md`).
+- Requires safetycatch-engine 0.1.1 or later. App links in messages (`tg://login`, `sgnl://linkdevice`, wallet links...) are found by the engine (`extractUrls(text, limit, { appLinks: true })`) instead of the app's own pattern. A sign-in code link in a message is rated by the engine (`auth.device-code.from-message`); the app's own rule and its "A sign-in code link that someone sent you" reason are gone, and the link's sign-in check is no longer listed twice.
+- The smoke test uses the shared browser helper (`scripts/browser.ts`): the whole headless browser tree is closed and its temporary profile deleted also after a failure or Ctrl+C, and leftovers of a killed run are removed at the next start.
+
+### Removed
+
+- Unused code: the app's app-link pattern and scheme list, the worker `start()` method, and 9 exports only used inside their own module. `noUnusedLocals` and `noUnusedParameters` are on, and `pnpm run knip` (Knip, run in CI on Linux) checks for unused files, exports and dependencies.
 
 ## [0.1.0] - 2026-11-26
 

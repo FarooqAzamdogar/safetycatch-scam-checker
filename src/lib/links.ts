@@ -12,26 +12,10 @@ import { stripInvisible, visible } from './text.ts';
 /** At most this many links are checked one by one. More than that is reported as a partial check. */
 export const MAX_LINKS = 10;
 
-/** App-only link schemes we look for inside messages (the engine's extractor only finds web links). */
-export const APP_LINK_SCHEMES: readonly string[] = [
-  'sgnl', 'tsdevice', 'tg', 'upi', 'otpauth', 'otpauth-migration', 'intent', 'itms-services', 'phonefactor',
-  'wc', 'ethereum', 'bitcoin', 'solana',
-];
-
-/** Schemes from {@link APP_LINK_SCHEMES} that are written without `//` (wallet links). */
-const SLASHLESS_APP_SCHEMES: readonly string[] = ['wc', 'ethereum', 'bitcoin', 'solana'];
-
 /** At most this many app links are taken from one message. */
-export const MAX_APP_LINKS = 3;
+const MAX_APP_LINKS = 3;
 
 const HAS_SCHEME_RE = /^[a-z][a-z0-9+.-]{0,31}:\/\//i;
-// One bounded character class after the scheme: linear time, no backtracking traps.
-// Wallet links have no "//", so they need a longer body to count (avoids matching "wc: closed").
-const LINK_BODY = '[^\\s<>"\'`\\u00a0]';
-const APP_LINK_RE = new RegExp(
-  `(?<![a-z0-9+.-])(?:(?:${APP_LINK_SCHEMES.filter((s) => !SLASHLESS_APP_SCHEMES.includes(s)).join('|')})://${LINK_BODY}{2,2048}|(?:${SLASHLESS_APP_SCHEMES.join('|')}):${LINK_BODY}{16,2048})`,
-  'gi',
-);
 
 /** A link found in text. */
 export interface FoundLink {
@@ -109,22 +93,15 @@ export function findLinks(text: string, limit: number = MAX_LINKS): FoundLinks {
 
 /**
  * Find app links such as `tg://login?...` or `sgnl://linkdevice?...` inside a
- * message. Scammers send these as "tap to verify" links; the engine's
- * extractor only returns web links, so the app looks for them itself.
+ * message (scammers send these as "tap to verify" links), with the engine's
+ * extractor.
  */
 export function findAppLinks(text: string, limit: number = MAX_APP_LINKS): string[] {
   const out: string[] = [];
-  const seen = new Set<string>();
-  APP_LINK_RE.lastIndex = 0;
-  const source = text.length > 100_000 ? text.slice(0, 100_000) : text;
-  let m: RegExpExecArray | null;
-  while ((m = APP_LINK_RE.exec(source)) !== null && out.length < limit) {
-    const raw = m[0].replace(/[.,;:!?)\]}>]+$/, '');
-    if (raw.length < 6 || seen.has(raw)) continue;
-    seen.add(raw);
-    out.push(raw);
+  for (const found of extractUrls(text, limit * 4 + 2, { appLinks: true })) {
+    if (found.kind === 'app' && !out.includes(found.url)) out.push(found.url);
+    if (out.length >= limit) break;
   }
-  APP_LINK_RE.lastIndex = 0;
   return out;
 }
 

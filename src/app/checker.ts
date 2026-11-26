@@ -122,18 +122,11 @@ export class Checker {
     });
   }
 
-  /** Start the worker early so it is ready when the first check is asked for. */
-  start(): void {
-    try {
-      this.ensure();
-    } catch {
-      /* reported when a check is attempted */
-    }
-  }
-
   setLocale(locale: string, catalog: Partial<Catalog>): void {
     this.locale = { locale, catalog };
-    void this.send({ type: 'locale', locale, catalog }).catch(() => undefined);
+    // A worker that is not running yet gets the language when it starts (see ensure()),
+    // so choosing the language never starts the engine on its own.
+    if (this.worker) void this.send({ type: 'locale', locale, catalog }).catch(() => undefined);
   }
 
   /** Ask the worker to prepare the engine while the person is still reading the screen. */

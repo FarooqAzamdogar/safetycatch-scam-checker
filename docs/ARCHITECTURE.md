@@ -31,7 +31,7 @@ SafetyCatch Mobile is a static web app: a folder of files (`dist/`) that any HTT
 
 The engine's message rules are several hundred regular expressions with Unicode word boundaries. A JavaScript engine prepares each of them the first time it runs and again, into a faster form, the second time. Measured on a fast desktop (Node 24), the first two calls of `analyzeMessage` take about 0.9 seconds each, whatever the text; later calls take about a millisecond. On a cheap phone that is several seconds. Run on the page, it would freeze the screen.
 
-So the engine runs in a worker. The page stays responsive and shows "Checking…". When the app is opened normally, the worker prepares the engine at once in the background (two passes). When the app is opened by a share, the shared text is checked first and the second pass runs after the result is shown. In the smoke test on a desktop (headless Chrome), a check made right after opening the app, or a share that opens it, takes between 1.2 and 2.5 seconds when the computer is idle (up to 5 seconds when it is busy). Later checks take about 20 to 170 milliseconds.
+So the engine runs in a worker. The page stays responsive and shows "Checking…". When the app is opened normally, the worker is started right after the first screen has been painted and prepares the engine in the background (two passes); choosing a language does not start it. Before, it started before the first screen was drawn and competed with it for the network and the processor (see [PERFORMANCE.md](PERFORMANCE.md)). When the app is opened by a share, the shared text is checked first and the second pass runs after the result is shown. In the smoke test on a desktop (headless Chrome), a check made right after opening the app, or a share that opens it, takes between 1.2 and 2.5 seconds when the computer is idle (up to 5 seconds when it is busy). Later checks take about 20 to 170 milliseconds.
 
 The QR decoder runs in the same worker (it is loaded there only when it is needed). Camera frames are copied to a canvas on the page and their pixels are handed over (transferred, not copied). A side effect: text and pictures from strangers are parsed in a place that has no page to tamper with and no network functions.
 
@@ -47,7 +47,7 @@ The QR decoder runs in the same worker (it is loaded there only when it is neede
 
 `src/lib/check.ts` runs the engine and combines its verdicts.
 
-**For text** (pasted or shared): `analyzeMessage` on the whole text; then for every web link `analyzeUrl`, `analyzeAuthFlow` and `analyzeQrPayload` (the last one knows what certain links *do*: link a device, connect a wallet, download an app file). If the text is one link and nothing else, the message analyzer is skipped. A link written without a scheme (`example.com/a`) is treated as `https://`, as browsers do.
+**For text** (pasted or shared): `analyzeMessage` on the whole text (it also runs the sign-in check on every link and classifies app links such as `tg://login`); then for every web link `analyzeUrl`, `analyzeAuthFlow` (told that the link came in a message, so the level shown on the link matches) and `analyzeQrPayload` (the last one knows what certain links *do*: link a device, connect a wallet, download an app file). If the text is one link and nothing else, the message analyzer is skipped. A link written without a scheme (`example.com/a`) is treated as `https://`, as browsers do.
 
 **For a QR code**: `analyzeQrPayload`. Plain text in a code goes through the text path above.
 
@@ -58,7 +58,7 @@ The QR decoder runs in the same worker (it is loaded there only when it is neede
 3. Advice comes from the parts that raised a warning, most severe first, at most four lines. A clean result has no "What to do" section; the verdict line already says that "no warning signs" is not a guarantee.
 4. **Fail safe:** if any analyzer failed (`meta.incomplete`), the result is never "safe" or "low". It shows "Could not check" unless another part found something at medium or above.
 5. **Partial check:** if the text was cut at 100,000 characters or has more than 10 links, the result is at least "low" with the reason "Not everything was checked".
-6. **Sign-in code link in a message:** a device sign-in code page (for example `microsoft.com/devicelogin`) is a real page on a trusted website, so the link analyzer finds nothing and the sign-in analyzer says "medium". When that link arrives inside a message, the app raises the result to "high". This is the classic device-code phishing pattern, and the engine's own advice for it is "If someone sent you this link or code, stop."
+6. **Sign-in code link in a message:** a device sign-in code page (for example `microsoft.com/devicelogin`) is a real page on a trusted website, so the link analyzer finds nothing and the sign-in analyzer alone says "medium". When that link arrives inside a message, the engine (0.1.1 and later) rates it high (`auth.device-code.from-message`), both in the message check and in the link's own sign-in check. Earlier versions of this app added that rule themselves.
 
 **Opening** (function `openActionFor` in `open-policy.ts`):
 
@@ -101,12 +101,14 @@ Defined once in `src/app/csp.ts`.
 
 ## Engine issues found (the engine was not modified)
 
+All of these were fixed in engine 0.1.1. The app now relies on the engine for issues 3 and 4 (the sign-in check in messages, and app links in messages); the other work-arounds are still in place and harmless.
+
 | # | Issue | What the app does about it |
 |---|---|---|
 | 1 | **Slow start.** The first two calls of `analyzeMessage` take about 0.9 s each on a fast desktop (Node 24), whatever the input: several hundred regular expressions, each with four `[\p{L}\p{M}\p{N}_]` look-arounds per word boundary, are prepared on first use and again when the JavaScript engine optimises them. Expect several seconds on cheap phones. | Runs the engine in a worker and prepares it in the background. |
 | 2 | **Dangerous schemes in QR codes are under-rated.** `analyzeQrPayload('javascript:…')`, `data:text/html,…`, `vbscript:…`, `file:…` and `search-ms:…` return `qr.app-link` at **low** ("Opens an app on your device (javascript)"), while `analyzeUrl` rates the same strings critical, high or medium. | Also runs `analyzeUrl` on such payloads and merges the result; the app can never open these schemes. |
-| 3 | **Messages do not get the sign-in check.** `analyzeMessage` does not run `analyzeAuthFlow` on links, so a message with a device-code link is "safe". There is also no way to tell `analyzeAuthFlow` "this arrived in a message" other than inventing a referrer. | Runs `analyzeAuthFlow` on every link and adds combining rule 6. |
-| 4 | **App links inside messages are not seen.** `extractUrls` only finds web links, so "tap to verify: `tg://login?token=…`" is rated low by `analyzeMessage`. | Finds such links itself (`findAppLinks`) and passes them to `analyzeQrPayload`. |
+| 3 | **Messages do not get the sign-in check.** `analyzeMessage` does not run `analyzeAuthFlow` on links, so a message with a device-code link is "safe". There is also no way to tell `analyzeAuthFlow` "this arrived in a message" other than inventing a referrer. | Ran `analyzeAuthFlow` on every link and added combining rule 6. Since engine 0.1.1: uses the engine's `auth.device-code.from-message` (`analyzeAuthFlow(url, { via: 'message' })`). |
+| 4 | **App links inside messages are not seen.** `extractUrls` only finds web links, so "tap to verify: `tg://login?token=…`" is rated low by `analyzeMessage`. | Found such links itself. Since engine 0.1.1: `extractUrls(text, limit, { appLinks: true })` (`findAppLinks`) and passes them to `analyzeQrPayload`. |
 | 5 | **Words glued together in details.** Finding parameters are trimmed (`safeEvidence(...).trim()`), which removes the intended leading space of optional parts: "…to Example Store(amount 499.00 INR)", "…for LOJA EXEMPLOin SAO PAULOfor 25.50 BRL", "send bitcoin(0.01) to…". | Shows its own sentence and facts first; the engine's detail text is shown unchanged under "Details". |
 | 6 | **"This link" advice for things that are not links.** The default advice of the QR analyzer ("Do not open this link.", "Be careful with this link…") is also given for device-link codes, WalletConnect codes, Wi-Fi and payment codes. | Shown unchanged. |
 | 7 | **`extractUrls` compares whole links in lower case**, so two links that differ only in the case of the path count as one. | Documented by a test. The website is the same either way. |

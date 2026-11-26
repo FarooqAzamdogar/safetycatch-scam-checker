@@ -93,8 +93,6 @@ export const en = {
 
   'reason.partial.title': 'Not everything was checked',
   'reason.partial.detail': 'The text is too long or has too many links to check completely. Something risky could be in the part that was not checked.',
-  'reason.codeLinkSent.title': 'A sign-in code link that someone sent you',
-  'reason.codeLinkSent.detail': 'This link opens a real sign-in page where you type a short code. If the link or the code came from someone else, typing it signs their device in to your account.',
   'advice.fallback': 'If you were not expecting this, ask the sender in another way before you continue.',
   'advice.ownScanner': 'Linking your own computer? Scan the code from inside the {app} app, in its linked devices settings.',
 

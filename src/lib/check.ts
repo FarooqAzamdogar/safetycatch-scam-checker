@@ -40,8 +40,8 @@ export type CheckKind = 'message' | 'link' | 'qr';
 /** Where the input came from. */
 export type CheckSource = 'paste' | 'share' | 'camera' | 'picture';
 /** Which part of the check a reason came from. */
-export type Origin = 'message' | 'link' | 'qr' | 'app';
-export type NoteId = 'truncated' | 'links-capped' | 'partly-english' | 'part-failed';
+type Origin = 'message' | 'link' | 'qr' | 'app';
+type NoteId = 'truncated' | 'links-capped' | 'partly-english' | 'part-failed';
 
 /** One reason behind the verdict, ready to show. */
 export interface Reason {
@@ -58,7 +58,7 @@ export interface Reason {
 }
 
 /** A side note under the verdict. */
-export interface Note {
+interface Note {
   id: NoteId;
   text: string;
 }
@@ -257,14 +257,14 @@ export function checkText(input: string, o: CheckOptions): CheckResult | null {
     const about = view.domain || safeSlice(view.shown, 60);
     // The QR analyzer also knows what certain web links DO (link a device,
     // connect a wallet, download an app file), so every link goes through it too.
-    const verdicts = [loc(analyzeUrl(url)), loc(analyzeAuthFlow(url)), notFromQr(loc(analyzeQrPayload(url)))];
-    for (const verdict of verdicts) parts.push({ verdict, origin: 'link', about });
-    let level = maxLevel(...verdicts.map((v) => v.level));
-    if (!single && verdicts.some((v) => v.meta?.['flow'] === 'device-code')) {
-      // Rule 6: the code page is real, but the link came in a message.
-      extra.push({ id: 'app.code-link-in-message', severity: 'high', title: o.t('reason.codeLinkSent.title'), detail: o.t('reason.codeLinkSent.detail'), origin: 'app', about });
-      level = maxLevel(level, 'high');
-    }
+    // A link in a message is checked as one that came in a message (a sign-in
+    // code link someone sent is high). The message check already ran the
+    // sign-in check on every link, so in a message the link's own sign-in
+    // verdict only sets the level shown on the link, not a second reason.
+    const auth = loc(analyzeAuthFlow(url, single ? undefined : { via: 'message' }));
+    const verdicts = [loc(analyzeUrl(url)), auth, notFromQr(loc(analyzeQrPayload(url)))];
+    for (const verdict of verdicts) if (single || verdict !== auth) parts.push({ verdict, origin: 'link', about });
+    const level = maxLevel(...verdicts.map((v) => v.level));
     const payload = describePayload(url, verdicts[2] as Verdict, o.t);
     const link: PendingLink = { view, level, incomplete: verdicts.some(isIncomplete), neverOpen: payload.neverOpen };
     if (payload.kind !== 'link') link.payload = payload;

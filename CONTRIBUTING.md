@@ -14,6 +14,7 @@ cd ../safetycatch-scam-checker && pnpm install --frozen-lockfile
 pnpm run check      # typecheck, tests, build: must pass before you open a pull request
 pnpm run smoke      # real-browser test (Chrome or Edge); run it when you touch src/app/ or scripts/
 pnpm run serve      # try it at http://localhost:8080/
+pnpm run knip       # unused files, exports and dependencies (Knip via pnpm dlx; CI runs it on Linux)
 ```
 
 No native build tools are needed. TypeScript is run directly by Node (type stripping), so the code uses erasable syntax only: no `enum`, no `namespace`, no constructor parameter properties.

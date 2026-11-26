@@ -47,7 +47,7 @@ export function classifyRequest(url: string, scopeUrl: string, method: string, m
   return page === '/' || page === '' || page === '/index.html' || page === `/${SHARE_ACTION}` ? 'navigate' : 'cache-first';
 }
 
-export const CACHE_PREFIX = 'safetycatch-scam-checker-';
+const CACHE_PREFIX = 'safetycatch-scam-checker-';
 /** Private cache where a share waits until the page reads it. It is never part of the offline copy of the app. */
 export const SHARE_CACHE = 'safetycatch-scam-checker-share-v1';
 /** Cache keys (relative to the scope) used for a stored share. */

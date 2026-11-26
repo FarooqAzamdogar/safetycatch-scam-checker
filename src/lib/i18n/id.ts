@@ -91,8 +91,6 @@ export const id: Catalog = {
 
   'reason.partial.title': 'Tidak semuanya diperiksa',
   'reason.partial.detail': 'Teksnya terlalu panjang atau tautannya terlalu banyak untuk diperiksa seluruhnya. Mungkin ada hal berisiko di bagian yang tidak diperiksa.',
-  'reason.codeLinkSent.title': 'Tautan kode masuk yang dikirim seseorang kepada Anda',
-  'reason.codeLinkSent.detail': 'Tautan ini membuka halaman masuk asli tempat Anda mengetik kode pendek. Jika tautan atau kodenya berasal dari orang lain, mengetiknya akan membuat perangkat orang itu masuk ke akun Anda.',
   'advice.fallback': 'Jika Anda tidak menduga ini, tanyakan kepada pengirim lewat cara lain sebelum melanjutkan.',
   'advice.ownScanner': 'Ingin menautkan komputer Anda sendiri? Pindai kodenya dari dalam aplikasi {app}, di pengaturan perangkat tertaut.',
 

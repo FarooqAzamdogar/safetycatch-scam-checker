@@ -91,8 +91,6 @@ export const pt: Catalog = {
 
   'reason.partial.title': 'Nem tudo foi conferido',
   'reason.partial.detail': 'O texto é longo demais ou tem links demais para ser conferido por inteiro. Pode haver algo arriscado na parte que não foi conferida.',
-  'reason.codeLinkSent.title': 'Um link de código de login que alguém enviou para você',
-  'reason.codeLinkSent.detail': 'Este link abre uma página de login verdadeira onde você digita um código curto. Se o link ou o código veio de outra pessoa, ao digitá-lo o aparelho dela entra na sua conta.',
   'advice.fallback': 'Se você não esperava isto, pergunte a quem enviou por outro meio antes de continuar.',
   'advice.ownScanner': 'Vai conectar o seu próprio computador? Escaneie o código de dentro do aplicativo {app}, nas configurações de aparelhos conectados.',
 
