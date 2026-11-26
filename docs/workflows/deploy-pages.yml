@@ -1,0 +1,70 @@
+# Ready-to-use workflow that publishes the built app to GitHub Pages.
+#
+# It lives in docs/ on purpose, so that it does NOT run. To use it:
+#   1. Copy this file to .github/workflows/deploy-pages.yml
+#   2. In the repository settings choose  Pages -> Build and deployment -> Source: GitHub Actions
+#   3. Run it by hand (Actions -> Deploy to GitHub Pages -> Run workflow) or push a tag "v*"
+# See docs/DEPLOY.md for what GitHub Pages can and cannot do for this app.
+#
+# This workflow has not been executed yet.
+
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # The engine is used from a sibling folder, so both repositories are
+      # checked out side by side. Pin `ref` to the engine release you reviewed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: actionguard-mobile
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/actionguard-engine
+          path: actionguard-engine
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Build the engine
+        working-directory: actionguard-engine
+        run: |
+          npm ci
+          npm run build
+      - name: Check and build the app
+        working-directory: actionguard-mobile
+        run: |
+          npm ci
+          npm audit --omit=dev
+          npm run check
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: actionguard-mobile/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

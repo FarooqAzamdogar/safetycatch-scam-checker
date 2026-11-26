@@ -1,0 +1,56 @@
+ActionGuard Mobile
+Copyright 2026 The ActionGuard Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+-------------------------------------------------------------------------------
+Third-party software and data included in the built app (dist/)
+-------------------------------------------------------------------------------
+
+actionguard-engine 0.1.0 (the ActionGuard detection engine)
+  Copyright 2026 The ActionGuard Authors
+  License: Apache License, Version 2.0. Its detection rules and data are
+  licensed under Creative Commons Attribution 4.0 International (CC-BY-4.0),
+  https://creativecommons.org/licenses/by/4.0/
+  Included in dist/checker.js and dist/worker/. No modifications.
+
+qr 0.7.2 (QR code decoder; only its decoder, qr/decode.js, is shipped)
+  Copyright (c) 2023 Paul Miller (https://paulmillr.com)
+  License: MIT OR Apache-2.0 (used here under the MIT License)
+  https://github.com/paulmillr/qr
+  Included in dist/worker/qr-decode-*.js. No modifications.
+
+tldts and tldts-core 7.6.0 (dependency of actionguard-engine)
+  Copyright (c) 2017 Thomas Parisot, 2018 Rémi Berson
+  License: MIT
+  https://github.com/remusao/tldts
+  Included in dist/checker.js and dist/worker/. No modifications.
+
+Public Suffix List data (embedded in tldts)
+  Source: https://publicsuffix.org/ (maintained by the Mozilla Foundation and
+  contributors)
+  License: Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/
+
+The full licence texts are shipped with the app as licenses.txt (written by
+scripts/build.ts).
+
+-------------------------------------------------------------------------------
+Not shipped in the app
+-------------------------------------------------------------------------------
+
+Development tools: TypeScript (Apache-2.0), esbuild (MIT), @types/node (MIT).
+
+test/helpers/qr-encode.ts is a QR Code encoder written for this project's
+tests from the public specification (ISO/IEC 18004). No third-party code was
+copied. It is checked bit for bit against the encoder of the `qr` package.
+"QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
+
+docs/eval/decoder-bench.mjs compares several QR decoders (qr, zxing-wasm,
+@nuintun/qrcode, jsQR, @zxing/library). None of the compared packages other
+than qr is a dependency of this project.
+
+Apache License 2.0 text
+  Obtained from https://www.apache.org/licenses/LICENSE-2.0.txt
+
+Icons (scripts/icons.ts, src/app/dom.ts) and all test pictures are drawn by
+code written for this project. No image files were copied from elsewhere.

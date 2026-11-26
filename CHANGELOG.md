@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-11-26
+
+First version. Not yet released or deployed; not yet tested on real phones (see [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md)).
+
+### Added
+
+- **Share to check (Android):** Web Share Target in the manifest. "Share, then ActionGuard" from any app sends text, links and pictures to the app; the service worker receives them and never forwards them.
+- **Paste or type to check:** a large text box with a Paste button (clipboard, with a "paste by hand" fallback). Works on iPhone.
+- **Safe QR scanner:** camera scanning and "scan from a picture", using the browser's `BarcodeDetector` where it exists and the bundled pure-JavaScript `qr` decoder otherwise. Every decoded code is shown as "What this QR code does" (link a device, connect a wallet, pay someone, join Wi-Fi, sign-in code page, app file, and more) and is never opened automatically.
+- **One result screen:** a verdict as icon + words + colour, the top reasons, what to do, the website of every link shown prominently (with the decoded and the real form of international names), expandable details, and "Share this result" as text with untappable links.
+- **Friction before opening:** a tap for clean links, a confirmation for medium results, and a tick box plus a five-second wait for high and critical results. "Link a device" codes, wallet links and code-running links are never opened from the app.
+- **App-level rules on top of the engine:** a device sign-in code link inside a message is at least high; a partly checked text is never "safe"; a failed check shows "Could not check"; dangerous link schemes in QR codes are also run through the link analyzer; app links such as `tg://login` inside messages are found and classified.
+- **Languages:** English, plus Spanish, French, Portuguese, Arabic, Hindi, Urdu and Indonesian as machine translations that need native review. Right-to-left layout for Arabic and Urdu. Automatic choice from the browser language, and a picker.
+- **Privacy and offline:** everything runs on the device. Strict Content Security Policy (the page cannot make network connections; Trusted Types required), service worker precache with a versioned cache, no telemetry. Network use: none.
+- **Optional local history:** off by default; stores the time, the kind of check, the verdict and the website name only; "Clear the history" button.
+- **Install help** for Android (Chrome) and iPhone (Safari), with an honest note that sharing to the app needs Android.
+- Detection engine and QR decoding run in a background worker so the screen never freezes. The QR decoder and the camera code are separate files that load only when they are needed.
+- Tests with Node's test runner, a real-browser smoke test over the Chrome DevTools Protocol (including a fake camera), and docs: architecture, deployment, manual phone test checklist, QR decoder evaluation.

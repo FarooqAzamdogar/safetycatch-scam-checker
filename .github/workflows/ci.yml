@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check (Node ${{ matrix.node }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      # The app uses the detection engine from a sibling folder
+      # ("actionguard-engine": "file:../actionguard-engine"), so both
+      # repositories are checked out side by side. This assumes the engine
+      # repository has the same owner and is readable with the default token
+      # (public, or the token is given access).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: actionguard-mobile
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/actionguard-engine
+          path: actionguard-engine
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: |
+            actionguard-mobile/package-lock.json
+            actionguard-engine/package-lock.json
+      - name: Build the engine
+        working-directory: actionguard-engine
+        run: |
+          npm ci
+          npm run build
+      - name: Install
+        working-directory: actionguard-mobile
+        run: npm ci
+      - name: Typecheck, test and build
+        working-directory: actionguard-mobile
+        run: npm run check
+      - name: Audit runtime dependencies
+        working-directory: actionguard-mobile
+        run: npm audit --omit=dev
+
+  # Real-browser smoke test (headless Chrome with a fake camera). It has only
+  # been run on a Windows developer machine so far, so a failure here does not
+  # fail the build until it has been seen to pass on a hosted runner.
+  smoke:
+    name: browser smoke test
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: actionguard-mobile
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/actionguard-engine
+          path: actionguard-engine
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Build the engine
+        working-directory: actionguard-engine
+        run: |
+          npm ci
+          npm run build
+      - name: Build the app
+        working-directory: actionguard-mobile
+        run: |
+          npm ci
+          npm run build
+      - name: Smoke test
+        working-directory: actionguard-mobile
+        run: npm run smoke
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          SMOKE_CHROME_ARGS: --no-sandbox

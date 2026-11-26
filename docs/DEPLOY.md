@@ -1,0 +1,84 @@
+# Deploying ActionGuard Mobile
+
+The build output (`dist/`) is a plain static site. Any host that serves files over **HTTPS** works. Nothing has been deployed yet; these are the steps for whoever does it.
+
+## What the host must do
+
+| Requirement | Why |
+|---|---|
+| **HTTPS** | Service workers, the camera, the clipboard and installing the app only work on secure pages. (`http://localhost` also counts, for development.) |
+| Serve `sw.js` from the app's own folder | The service worker controls the folder it is served from. |
+| Do **not** cache `sw.js` and `index.html` for a long time | Otherwise updates arrive late. All other files may be cached. |
+| Keep all files in one folder | Every address in the app is relative (`./`), so it works at the top of a domain or in any sub-folder. |
+
+The host does **not** need to answer the share target (`POST ./share-target`). The service worker answers it inside the browser.
+
+## Build
+
+Both repositories must sit side by side, because the app uses the engine from `../actionguard-engine`:
+
+```bash
+cd actionguard-engine && npm ci && npm run build && cd ..
+cd actionguard-mobile && npm ci && npm run check      # typecheck, tests, build -> dist/
+npm run smoke                                         # optional: real-browser test (needs Chrome or Edge)
+```
+
+Upload the **contents** of `dist/`.
+
+## GitHub Pages
+
+A ready workflow is in [`workflows/deploy-pages.yml`](workflows/deploy-pages.yml). It is kept under `docs/` so that it does not run by itself, and it has not been executed yet.
+
+1. Copy it to `.github/workflows/deploy-pages.yml`.
+2. Repository settings: **Pages**, then **Build and deployment**, then Source: **GitHub Actions**.
+3. Run it by hand (**Actions**, then **Deploy to GitHub Pages**, then **Run workflow**) or push a tag such as `v0.1.0`.
+
+The workflow checks out this repository and the engine next to each other, builds the engine, runs `npm audit --omit=dev` and `npm run check`, and publishes `dist/`. Every action is pinned to a commit. If the engine repository is private, give the workflow a token that can read it.
+
+The app will be at `https://<owner>.github.io/<repository>/`. A project site lives in a sub-folder; that is fine because all addresses are relative.
+
+**What GitHub Pages cannot do:** it cannot send custom HTTP headers. The app is built for that:
+
+- The Content Security Policy is also in a `<meta>` tag, which works everywhere.
+- `frame-ancestors` and `Permissions-Policy` only exist as headers. Without them the app protects itself from being framed with a script check, and the camera permission keeps its normal browser default (allowed for the page itself, asked for every time).
+- The `Referrer-Policy` is also set with a `<meta>` tag.
+
+## Hosts with header support (recommended)
+
+`dist/_headers` is written by the build for hosts that read that file (Cloudflare Pages, Netlify). It sets the Content Security Policy as a header for every file, including the two worker scripts, plus `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy` (camera for the app itself only) and `Cross-Origin-Opener-Policy`, and `Cache-Control: no-cache` for `sw.js` and `index.html`.
+
+For other servers, send the same headers. They are listed in `src/app/csp.ts`. Example for nginx:
+
+```nginx
+location /actionguard/ {
+  add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; frame-ancestors 'none'" always;
+  add_header Referrer-Policy "no-referrer" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), display-capture=()" always;
+  add_header Cross-Origin-Opener-Policy "same-origin" always;
+  location ~ /(sw\.js|index\.html)$ { add_header Cache-Control "no-cache"; }
+}
+```
+
+Note that the header allows `connect-src 'self'` (the service worker has to download the app's own files) while the page's `<meta>` policy says `connect-src 'none'`. Both apply to the page, so the page cannot connect anywhere. Do not "simplify" the header to `'none'`: the app could no longer be stored for offline use.
+
+Turn off access logs for this site if you can, or at least do not log query strings. A link of the form `…/?text=…` (made by another tool) carries text in the address on the very first visit, before the service worker exists.
+
+## Trying it on a phone before deploying
+
+The camera and installing need HTTPS, so `npm run serve` on your computer is not enough for a phone on the same network. Options:
+
+- **Android, USB:** connect the phone, open `chrome://inspect/#devices` on the computer, add a port forwarding rule `8080 -> localhost:8080`, run `npm run serve`, and open `http://localhost:8080/` in Chrome on the phone. `localhost` is a secure context, so the camera, the clipboard and offline mode work. Whether Chrome installs a full app (which is what puts ActionGuard into the Share menu) from `localhost` has not been tried; to test sharing, use a real HTTPS address.
+- **Any phone:** deploy to a private preview address of your static host and use that.
+
+## Updating
+
+Deploy the new `dist/`. Each build has a version made of the app version and a hash of all files. The service worker of the new build is installed in the background and waits; people get the new version the next time they open the app, or at once with **More**, then **Update now**. Old caches are deleted when the new version takes over.
+
+## After deploying: checklist
+
+1. Open the site in a private window and check that the page loads.
+2. **More** shows "Ready to work without the internet". Switch to flight mode and reload: the app still works.
+3. Browser developer tools, Network tab: checking a message makes **no** request.
+4. Publish a second build (any small change) and open the app again: **More** shows "A new version is ready", and **Update now** reloads into the new version. This update path is not covered by the automated tests.
+5. Run through [MANUAL_TEST.md](MANUAL_TEST.md) on a real Android phone and a real iPhone.

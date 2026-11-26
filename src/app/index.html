@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="{{THEME}}">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="{{NAME}}">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <title>{{NAME}}</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" id="skip" href="#main">{{SKIP}}</a>
+  <header class="top">
+    <img src="icons/icon.svg" alt="" width="36" height="36">
+    <div>
+      <p class="app-name">{{NAME}}</p>
+      <p class="tagline" id="tagline">{{TAGLINE}}</p>
+    </div>
+  </header>
+  <main id="main"><p class="boot">{{LOADING}}</p></main>
+  <nav id="nav" class="tabs" aria-label="{{NAV}}"></nav>
+  <div id="toast" class="toast" aria-hidden="true" hidden></div>
+  <div id="live" class="visually-hidden" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">{{NOSCRIPT}}</p></noscript>
+</body>
+</html>
