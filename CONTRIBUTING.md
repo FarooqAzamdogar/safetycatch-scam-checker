@@ -9,11 +9,11 @@ The suite-wide rules are in [../docs/CONVENTIONS.md](../docs/CONVENTIONS.md). Th
 You need Node.js 22.18 or newer and the engine in the sibling folder (`../actionguard-engine`).
 
 ```bash
-cd ../actionguard-engine && npm ci && npm run build
-cd ../actionguard-mobile && npm ci
-npm run check      # typecheck, tests, build: must pass before you open a pull request
-npm run smoke      # real-browser test (Chrome or Edge); run it when you touch src/app/ or scripts/
-npm run serve      # try it at http://localhost:8080/
+cd ../actionguard-engine && pnpm install --frozen-lockfile && pnpm run build
+cd ../actionguard-mobile && pnpm install --frozen-lockfile
+pnpm run check      # typecheck, tests, build: must pass before you open a pull request
+pnpm run smoke      # real-browser test (Chrome or Edge); run it when you touch src/app/ or scripts/
+pnpm run serve      # try it at http://localhost:8080/
 ```
 
 No native build tools are needed. TypeScript is run directly by Node (type stripping), so the code uses erasable syntax only: no `enum`, no `namespace`, no constructor parameter properties.
@@ -65,7 +65,7 @@ To add a language: add the file, add it to `LOCALES` in `index.ts`, to the loade
 ## Pull requests
 
 - One topic per pull request, with tests.
-- `npm run check` passes. If you touched the browser part, say that `npm run smoke` passes and on which browser.
+- `pnpm run check` passes. If you touched the browser part, say that `pnpm run smoke` passes and on which browser.
 - If you changed behaviour a person will notice, update `CHANGELOG.md`, and the README if it changes a promise or a limitation.
 - If you tested on a real phone, say which phone, system and browser, and which parts of [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md) you ran. Real-phone results are especially welcome.
 - Changes to the Content Security Policy, the service worker, the open policy or the share handling get a second reviewer.

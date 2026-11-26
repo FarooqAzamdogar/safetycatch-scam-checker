@@ -44,22 +44,22 @@ The same instructions are in the app under **More**.
 Requirements: Node.js 22.18 or newer, and the engine in the sibling folder.
 
 ```bash
-cd ../actionguard-engine && npm ci && npm run build     # once
+cd ../actionguard-engine && pnpm install --frozen-lockfile && pnpm run build     # once
 cd ../actionguard-mobile
-npm ci
-npm run check        # typecheck + 252 tests + build into dist/
-npm run serve        # http://localhost:8080/
-npm run smoke        # real-browser test; needs Chrome or Edge (set CHROME_PATH if it is not found)
+pnpm install --frozen-lockfile
+pnpm run check        # typecheck + 252 tests + build into dist/
+pnpm run serve        # http://localhost:8080/
+pnpm run smoke        # real-browser test; needs Chrome or Edge (set CHROME_PATH if it is not found)
 ```
 
 | Script | What it does |
 |---|---|
-| `npm run typecheck` | `tsc --noEmit` for the app and for the two worker scripts |
-| `npm test` | Node's test runner on the TypeScript files in `test/` |
-| `npm run build` | bundles into `dist/`, draws the icons, writes the manifest, the CSP and the service worker, then checks the output |
-| `npm run check` | typecheck + test + build |
-| `npm run serve` | static server for `dist/` with the same security headers a real host should send |
-| `npm run smoke` | drives headless Chrome over the DevTools Protocol with a temporary profile and a fake camera. `SMOKE_SCREENSHOTS=<folder>` saves phone-sized screenshots; `SMOKE_THEME=light` or `dark` picks the theme |
+| `pnpm run typecheck` | `tsc --noEmit` for the app and for the two worker scripts |
+| `pnpm test` | Node's test runner on the TypeScript files in `test/` |
+| `pnpm run build` | bundles into `dist/`, draws the icons, writes the manifest, the CSP and the service worker, then checks the output |
+| `pnpm run check` | typecheck + test + build |
+| `pnpm run serve` | static server for `dist/` with the same security headers a real host should send |
+| `pnpm run smoke` | drives headless Chrome over the DevTools Protocol with a temporary profile and a fake camera. `SMOKE_SCREENSHOTS=<folder>` saves phone-sized screenshots; `SMOKE_THEME=light` or `dark` picks the theme |
 
 ## Privacy
 
@@ -116,7 +116,7 @@ English is the source. Spanish, French, Portuguese, Arabic, Hindi, Urdu and Indo
 
 ## Sizes
 
-From `npm run build` (minified; gzip in brackets):
+From `pnpm run build` (minified; gzip in brackets):
 
 | Part | Size |
 |---|---|
@@ -134,7 +134,7 @@ The page itself stays small; the engine runs in a background worker so that a sl
 ## Tests
 
 - **252 unit tests** (`node --test`, TypeScript run directly): share-target parsing, link extraction and de-duplication, safe link display, the combined verdict, a view-model for every kind of QR payload, the open policy, history capping, the share text, language catalogs (complete, same placeholders, really translated), the service-worker policy, the manifest and CSP, colour contrast in both themes, the fallback decoder and the still-picture strategy, and the worker's request handler.
-- **69 smoke checks** in headless Chrome (`npm run smoke`): installs and works offline; scam text is high and an ordinary message is safe; shares arrive by address (GET) and through the service worker (POST, text and picture) with the server switched off; QR pictures drawn by the test's own encoder are decoded by the bundled decoder and classified; **the camera path runs against Chrome's fake camera**; nothing opens without a tap and the friction dialog works; languages and right-to-left; no sideways scrolling at 320 px; history; the camera code and the decoder load only when needed; the path for browsers with their own QR detector (run with a stand-in detector); the CSP blocks every outbound request; no console errors.
+- **69 smoke checks** in headless Chrome (`pnpm run smoke`): installs and works offline; scam text is high and an ordinary message is safe; shares arrive by address (GET) and through the service worker (POST, text and picture) with the server switched off; QR pictures drawn by the test's own encoder are decoded by the bundled decoder and classified; **the camera path runs against Chrome's fake camera**; nothing opens without a tap and the friction dialog works; languages and right-to-left; no sideways scrolling at 320 px; history; the camera code and the decoder load only when needed; the path for browsers with their own QR detector (run with a stand-in detector); the CSP blocks every outbound request; no console errors.
 - The QR pictures in the tests come from a small encoder written for the tests (`test/helpers/qr-encode.ts`), checked bit for bit against an independent encoder, so the decoder is not tested with its own output.
 
 ## Dependencies
@@ -148,7 +148,7 @@ Runtime (bundled into `dist/`):
 
 Development only: `typescript` 7.0.2, `esbuild` 0.28.2, `@types/node` 24.19.4. No test framework, no browser automation library (the smoke test speaks the DevTools Protocol directly), no UI framework.
 
-`npm audit --omit=dev`: 0 vulnerabilities (2026-11-26).
+`pnpm audit --prod`: 0 vulnerabilities (2026-11-26).
 
 ## Documents
 

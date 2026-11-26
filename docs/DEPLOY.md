@@ -18,9 +18,9 @@ The host does **not** need to answer the share target (`POST ./share-target`). T
 Both repositories must sit side by side, because the app uses the engine from `../actionguard-engine`:
 
 ```bash
-cd actionguard-engine && npm ci && npm run build && cd ..
-cd actionguard-mobile && npm ci && npm run check      # typecheck, tests, build -> dist/
-npm run smoke                                         # optional: real-browser test (needs Chrome or Edge)
+cd actionguard-engine && pnpm install --frozen-lockfile && pnpm run build && cd ..
+cd actionguard-mobile && pnpm install --frozen-lockfile && pnpm run check      # typecheck, tests, build -> dist/
+pnpm run smoke                                         # optional: real-browser test (needs Chrome or Edge)
 ```
 
 Upload the **contents** of `dist/`.
@@ -33,7 +33,7 @@ A ready workflow is in [`workflows/deploy-pages.yml`](workflows/deploy-pages.yml
 2. Repository settings: **Pages**, then **Build and deployment**, then Source: **GitHub Actions**.
 3. Run it by hand (**Actions**, then **Deploy to GitHub Pages**, then **Run workflow**) or push a tag such as `v0.1.0`.
 
-The workflow checks out this repository and the engine next to each other, builds the engine, runs `npm audit --omit=dev` and `npm run check`, and publishes `dist/`. Every action is pinned to a commit. If the engine repository is private, give the workflow a token that can read it.
+The workflow checks out this repository and the engine next to each other, builds the engine, runs `pnpm audit --prod` and `pnpm run check`, and publishes `dist/`. Every action is pinned to a commit. If the engine repository is private, give the workflow a token that can read it.
 
 The app will be at `https://<owner>.github.io/<repository>/`. A project site lives in a sub-folder; that is fine because all addresses are relative.
 
@@ -66,9 +66,9 @@ Turn off access logs for this site if you can, or at least do not log query stri
 
 ## Trying it on a phone before deploying
 
-The camera and installing need HTTPS, so `npm run serve` on your computer is not enough for a phone on the same network. Options:
+The camera and installing need HTTPS, so `pnpm run serve` on your computer is not enough for a phone on the same network. Options:
 
-- **Android, USB:** connect the phone, open `chrome://inspect/#devices` on the computer, add a port forwarding rule `8080 -> localhost:8080`, run `npm run serve`, and open `http://localhost:8080/` in Chrome on the phone. `localhost` is a secure context, so the camera, the clipboard and offline mode work. Whether Chrome installs a full app (which is what puts ActionGuard into the Share menu) from `localhost` has not been tried; to test sharing, use a real HTTPS address.
+- **Android, USB:** connect the phone, open `chrome://inspect/#devices` on the computer, add a port forwarding rule `8080 -> localhost:8080`, run `pnpm run serve`, and open `http://localhost:8080/` in Chrome on the phone. `localhost` is a secure context, so the camera, the clipboard and offline mode work. Whether Chrome installs a full app (which is what puts ActionGuard into the Share menu) from `localhost` has not been tried; to test sharing, use a real HTTPS address.
 - **Any phone:** deploy to a private preview address of your static host and use that.
 
 ## Updating

@@ -55,7 +55,7 @@ ActionGuard Mobile is a web app that reads hostile content (scam messages, links
 
 **Supply chain**
 
-- Two runtime dependencies, pinned to exact versions, with a lock file; `npm audit --omit=dev` is part of CI. No install scripts are needed. The `qr` decoder is one readable JavaScript file with no dependencies of its own.
+- Two runtime dependencies, pinned to exact versions, with a lock file; `pnpm audit --prod` is part of CI. No install scripts are needed. The `qr` decoder is one readable JavaScript file with no dependencies of its own.
 - GitHub Actions are pinned to commit hashes with read-only permissions.
 
 ## Out of scope and known gaps

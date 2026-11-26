@@ -137,7 +137,7 @@ describe('promises kept by the source code', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string; dependencies: Record<string, string> };
     assert.equal(pkg.version, VERSION);
     assert.ok(read('CHANGELOG.md').includes(`## [${VERSION}]`));
-    for (const [name, range] of Object.entries(pkg.dependencies)) assert.ok(/^(\d+\.\d+\.\d+|file:\.\.\/actionguard-engine)$/.test(range), `${name} must be pinned exactly`);
+    for (const [name, range] of Object.entries(pkg.dependencies)) assert.ok(/^(\d+\.\d+\.\d+|link:\.\.\/actionguard-engine)$/.test(range), `${name} must be pinned exactly`);
   });
 });
 
