@@ -6,6 +6,7 @@ SafetyCatch Mobile is the phone companion of the [SafetyCatch](../README.md) sui
 
 - **Share to check (Android).** In WhatsApp, Messages or the browser, choose **Share**, then **SafetyCatch**. The message and every link in it are checked and you get one clear verdict.
 - **Paste to check (every phone, including iPhone).** A big text box and a **Paste** button.
+- **Suspicious call?** A one-page offline guide for the moment someone phones as "your bank", "the police" or "your son": when to hang up, what to do next, and how a family code word works.
 - **Safe QR scanner.** Point the camera at a code, or pick a photo or screenshot. SafetyCatch tells you **what the code does** ("Links a new device to your WhatsApp account", "Asks you to pay 499.00 INR to Example Store", "Adds the Wi-Fi network “Cafe Guest”", "Opens a Microsoft page where you type a sign-in code") and never opens it by itself.
 
 **Status: 0.1.0, built and tested on a desktop computer only.** 251 unit tests and 70 real-browser smoke checks pass. It has **not** been tested on a real phone yet and has not been deployed. See [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md).

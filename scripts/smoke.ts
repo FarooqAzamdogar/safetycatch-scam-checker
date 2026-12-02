@@ -430,11 +430,17 @@ async function main(): Promise<void> {
     await checkText(`${MESSAGES.bank} https://example.com/${'very-long-path-segment-'.repeat(12)}?token=${'a'.repeat(160)}`);
     if (await overflow()) noOverflow.push('result');
     await screenshot('9-320px-result');
-    for (const [route, ready] of [['check', '#check-input'], ['scan', '#scan-start'], ['more', '#language']] as const) {
+    for (const [route, ready] of [['check', '#check-input'], ['scan', '#scan-start'], ['more', '#language'], ['call', '#call-flags']] as const) {
       await goto(route, ready);
       if (await overflow()) noOverflow.push(route);
     }
-    check('no sideways scrolling at 320 px on any screen (long links wrap)', noOverflow.length === 4, noOverflow.join(', '));
+    check('no sideways scrolling at 320 px on any screen (long links wrap)', noOverflow.length === 5, noOverflow.join(', '));
+    check('suspicious-call guide: opened from the first screen, lists what to listen for and what to do', await (async () => {
+      await goto('check', '#check-call');
+      await evaluate(`document.querySelector('#check-call').click()`);
+      await waitFor(`document.querySelector('#call-flags')`, 5000);
+      return evaluate<boolean>(`location.hash === '#call' && document.querySelectorAll('#call-flags li').length === 7 && document.querySelectorAll('#call-steps li').length === 4 && document.querySelector('a.tab[aria-current]')?.dataset.route === 'check'`);
+    })());
     const small = await evaluate<string[]>(`[...document.querySelectorAll('button.button, a.tab, select.input')].filter((e) => e.getClientRects().length > 0 && e.getBoundingClientRect().height < 44).map((e) => e.id || e.textContent.trim().slice(0, 20))`);
     check('touch targets are at least 44 px tall', small.length === 0, small.join(', '));
     await phone(412, 915);

@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **"Is this call real?"** A short offline guide for the moment of a suspicious phone call, opened from the first screen: seven things a real bank, police officer or relative does not ask for on the phone (codes, a "safe account", installing an app, staying on a video call, secrecy, gift cards or crypto, urgent money for a relative), four steps (hang up, call back on a number you already know, talk to someone, call the bank if you already paid) and how a family code word works. In all eight languages (machine translations, like the rest). The app cannot hear or check a call, and the page says so. One new smoke check.
+- With safetycatch-engine 0.1.6 the message check also recognises "pay a fee to withdraw", "safe account", "what to tell your bank", task scams and app files sent by chat, and has Urdu and Arabic patterns.
+
 ### Changed
 
 - Switched from npm to pnpm 11 (`packageManager: pnpm@11.29.0`, `pnpm-lock.yaml`). pnpm keeps one shared copy of each package on disk and hard-links it into every project, which cut the suite's dependency footprint on a development PC. pnpm 11 is used because it is plain JavaScript; pnpm 12 ships an unsigned native executable. Dependency install scripts are not allowed to run (`pnpm-workspace.yaml`). Package scripts chain with `node --run`. The engine is now linked live (`link:../safetycatch-engine`) instead of copied.
