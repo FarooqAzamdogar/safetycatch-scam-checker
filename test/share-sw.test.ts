@@ -14,7 +14,7 @@ import {
   readStashMeta,
   SHARE_STASH_MAX_AGE_MS,
 } from '../src/lib/share.ts';
-import { cacheName, classifyRequest, SHARE_ACTION, SHARE_CACHE, SHARE_META_KEY, shareFileKey, staleCaches } from '../src/lib/sw-logic.ts';
+import { cacheName, classifyRequest, isOcrAsset, ocrCacheName, SHARE_ACTION, SHARE_CACHE, SHARE_META_KEY, shareFileKey, staleCaches } from '../src/lib/sw-logic.ts';
 
 describe('share target: how the app was opened', () => {
   test('a normal start has nothing shared', () => {
@@ -178,8 +178,14 @@ describe('service worker request policy', () => {
 
   test('old app caches are deleted, the current one and the share stash are kept', () => {
     const current = cacheName('0.1.0-abc');
-    const keys = [current, cacheName('0.0.9-old'), SHARE_CACHE, 'someone-elses-cache', 'safetycatch-photo-1'];
-    assert.deepEqual(staleCaches(keys, current), [cacheName('0.0.9-old')]);
+    const keys = [current, cacheName('0.0.9-old'), SHARE_CACHE, 'someone-elses-cache', 'safetycatch-photo-1', ocrCacheName(), 'safetycatch-scam-checker-ocr-0.0.1-old'];
+    assert.deepEqual(staleCaches(keys, current), [cacheName('0.0.9-old'), 'safetycatch-scam-checker-ocr-0.0.1-old'], 'the text reader survives an app update; an older reader is removed');
+    assert.ok(isOcrAsset('https://app.example/guard/ocr/lang/urd.traineddata.gz', 'https://app.example/guard/'));
+    assert.ok(isOcrAsset('https://app.example/ocr/worker.js', 'https://app.example/'));
+    assert.ok(!isOcrAsset('https://app.example/guard/app.js', 'https://app.example/guard/'));
+    assert.ok(!isOcrAsset('https://app.example/ocr/worker.js', 'https://app.example/guard/'), 'outside the app folder');
+    assert.ok(!isOcrAsset('https://evil.example/guard/ocr/worker.js', 'https://app.example/guard/'));
+    assert.ok(!isOcrAsset('not a url', 'https://app.example/guard/'));
   });
 
   test('stash keys stay inside the stash folder', () => {

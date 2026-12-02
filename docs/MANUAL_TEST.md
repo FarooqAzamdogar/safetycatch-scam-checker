@@ -47,7 +47,12 @@ Test messages (type or send them to yourself):
 - [ ] Same from WhatsApp (share a message with a link).
 - [ ] Same from Chrome (menu, **Share**, **SafetyCatch**) on any web page. The page title and the link are checked.
 - [ ] Share a **screenshot or photo that shows QR code C** from the Gallery or Photos app. Result: critical, device link.
-- [ ] Share a photo without a QR code. The app says that no QR code was found and that it cannot read text inside pictures yet.
+- [ ] Share a photo without a QR code. The app says that no QR code was found and offers **Read the text in this picture**.
+- [ ] Share a **real screenshot of scam SMS M2**. Tap **Read the text in this picture**. The first time it says it is getting the reader ready (a download of 7 to 9 MB), then shows a result with the note that the text was read from a picture. Go to the first screen: the text that was read is in the box. Note how many words are wrong.
+- [ ] The same in flight mode, a second time. It still works.
+- [ ] The same with the app in **Urdu** and an Urdu SMS, once in the phone's normal font and once from WhatsApp. Note how many words are wrong (Nastaliq fonts are expected to be read badly).
+- [ ] The same with a dark-mode screenshot and with a photo of another phone's screen.
+- [ ] On **iPhone (Safari)** and in **Firefox**: choose a screenshot on the scan screen and tap **Read the text in this picture**. Note whether it reads the text or says that this browser cannot read pictures.
 - [ ] Share while the app is already open with another result on screen. The new result replaces it.
 - [ ] Share in flight mode. It still works.
 - [ ] After each share, the address bar (if visible) or **Details** shows no leftover of the shared text, and pressing Back does not repeat the check.

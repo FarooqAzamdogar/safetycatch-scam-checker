@@ -7,10 +7,13 @@
 //  3. Receives what other apps share ("Share -> SafetyCatch"): it reads the
 //     posted form itself, keeps it in a private cache for the page to pick up,
 //     and never forwards it anywhere.
+//  4. Stores the text reader's files (the app's own `ocr/` folder) when the
+//     page asks for them, because the page itself cannot download anything.
 // The file list and version are injected at build time.
 
 import { collectShare, makeStashMeta, SHARE_FLAG } from '../lib/share.ts';
-import { cacheName, classifyRequest, SHARE_CACHE, SHARE_META_KEY, shareFileKey, staleCaches } from '../lib/sw-logic.ts';
+import { OCR_CORE, ocrDataPath, ocrStoreLangs, OCR_WORKER } from '../lib/ocr-plan.ts';
+import { cacheName, classifyRequest, isOcrAsset, ocrCacheName, SHARE_CACHE, SHARE_META_KEY, shareFileKey, staleCaches } from '../lib/sw-logic.ts';
 
 declare const self: ServiceWorkerGlobalScope;
 declare const __AG_VERSION__: string;
@@ -35,8 +38,35 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/**
+ * Store the text reader and the given languages, from the app's own folder.
+ * Files that are already stored are not downloaded again, so a download that
+ * was cut off continues where it stopped.
+ */
+async function storeReader(langs: readonly string[]): Promise<boolean> {
+  try {
+    const cache = await caches.open(ocrCacheName());
+    for (const file of [OCR_WORKER, OCR_CORE, ...langs.map(ocrDataPath)]) {
+      const url = new URL(file, SCOPE).href;
+      if (await cache.match(url)) continue;
+      const response = await fetch(url);
+      if (!response.ok || response.type !== 'basic') return false;
+      await cache.put(url, response);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 self.addEventListener('message', (event) => {
-  if ((event.data as { type?: string } | null)?.type === 'skip-waiting') void self.skipWaiting();
+  const data = event.data as { type?: string; langs?: unknown } | null;
+  if (data?.type === 'skip-waiting') void self.skipWaiting();
+  else if (data?.type === 'ocr-store') {
+    const port = event.ports[0];
+    const langs = ocrStoreLangs(data.langs);
+    event.waitUntil((langs ? storeReader(langs) : Promise.resolve(false)).then((ok) => port?.postMessage({ ok })));
+  }
 });
 
 /** Store a share for the page and send the browser to the app. Nothing leaves the device. */
@@ -68,7 +98,8 @@ async function appShell(): Promise<Response> {
 }
 
 async function cacheFirst(request: Request): Promise<Response> {
-  const cache = await caches.open(CACHE);
+  // The text reader's files have their own store, which is kept across updates.
+  const cache = await caches.open(isOcrAsset(request.url, SCOPE) ? ocrCacheName() : CACHE);
   const hit = await cache.match(request, { ignoreSearch: true });
   if (hit) return hit;
   const response = await fetch(request);

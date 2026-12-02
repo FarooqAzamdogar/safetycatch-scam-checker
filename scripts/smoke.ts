@@ -76,6 +76,10 @@ class Cdp {
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 const png = (p: Picture): Uint8Array => encodePng(p.width, p.height, p.data);
+/** An Urdu scam text message (bank account blocked, send your card number and PIN), line by line. */
+const URDU_LINES = ['آپ کا بینک اکاؤنٹ بند کر دیا گیا ہے۔', 'اپنا اے ٹی ایم کارڈ نمبر اور پن کوڈ', 'فوری طور پر اس نمبر پر بھیجیں', '03001234567'];
+/** A scam text message as it would look in a screenshot, line by line. */
+const SCREENSHOT_LINES = ['Your parcel is on hold at the depot.', 'Pay the customs fee of $2.99 today', 'or it will be returned to the sender:', 'http://post-delivery-fee.example/pay', 'Reply STOP to opt out.'];
 
 async function main(): Promise<void> {
   const results: { name: string; ok: boolean; detail: string }[] = [];
@@ -93,6 +97,8 @@ async function main(): Promise<void> {
     twoCodes: path.join(work, 'two-codes.png'),
     noCode: path.join(work, 'no-code.png'),
     notPicture: path.join(work, 'not-a-picture.png'),
+    textShot: path.join(work, 'message-screenshot.png'),
+    urduShot: path.join(work, 'message-screenshot-urdu.png'),
     camera: path.join(work, 'camera.y4m'),
   };
   // A phone screenshot with a "link a device" code in it.
@@ -244,6 +250,62 @@ async function main(): Promise<void> {
     check('browser reports the app as installable', blocking.length === 0, blocking.join(', '));
     await screenshot('1-check');
 
+    // ---- 1b. Read the text in a screenshot (first use: the reader is downloaded from the app's own site) ----
+    // The screenshot is drawn by the browser itself (the test has no font of its own).
+    const shot = await evaluate<string>(`(() => {
+      const c = document.createElement('canvas'); c.width = 900; c.height = 520;
+      const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#111111'; x.font = '34px Arial, sans-serif';
+      ${js(SCREENSHOT_LINES)}.forEach((line, i) => x.fillText(line, 40, 80 + i * 60));
+      return c.toDataURL('image/png');
+    })()`);
+    writeFileSync(files.textShot, Buffer.from(shot.slice(shot.indexOf(',') + 1), 'base64'));
+    const readerRequests = (): string[] => cdp.events.filter((e) => e.method === 'Network.requestWillBeSent').map((e) => String((e.params['request'] as Json)['url'])).filter((u) => u.includes('/ocr/'));
+    check('the text reader is not part of the first download', readerRequests().length === 0 && (await evaluate<boolean>(`caches.keys().then((keys) => !keys.some((k) => k.includes('-ocr-')))`)));
+    await scanFile(files.textShot);
+    check('screenshot without a code: the app offers to read its text and says what that costs', (await waitFor(`document.querySelector('#scan-status')?.textContent.includes('No QR code was found') && !document.querySelector('#scan-read').closest('.read-text').hidden`, 30000)) && (await evaluate<boolean>(`document.querySelector('#scan-read-hint').textContent.includes('MB') && document.querySelector('#scan-read-hint').textContent.includes('never leaves')`)));
+    const tRead = Date.now();
+    await evaluate(`document.querySelector('#scan-read').click()`);
+    const readOk = await waitFor(`${RESULT} && ${RESULT}.dataset.kind === 'message' && ${RESULT}.dataset.source === 'picture'`, 40000);
+    check('the text in the screenshot is read on the device and checked', readOk, readOk ? `first use, with download: ${Date.now() - tRead} ms` : `${await evaluate<string>(`document.querySelector('#scan-status')?.textContent ?? ''`)} | requests: ${readerRequests().map((u) => u.slice(origin.length)).join(' ')} | ${errorsSoFar().join(' ').slice(0, 1500)}`);
+    if (!readOk) throw new Error('the text reader did not work; stopping here');
+    const readLevel = await level();
+    check('the scam message in the screenshot is rated high or critical', readLevel === 'high' || readLevel === 'critical', readLevel);
+    check('the result says the text was read from a picture', await evaluate<boolean>(`${RESULT}.querySelector('[data-note=from-picture]') !== null`));
+    await evaluate(`location.hash = 'check'`);
+    await waitFor(`document.querySelector('#check-input')`, 5000);
+    const readBack = await evaluate<string>(`document.querySelector('#check-input').value`);
+    check('the text that was read is in the box to see and correct', readBack.includes('parcel') && readBack.includes('post-delivery-fee.example'), readBack.split(String.fromCharCode(10)).join(' | ').slice(0, 200));
+    const readerStored = await evaluate<string[]>(`caches.keys().then((keys) => keys.find((k) => k.includes('-ocr-'))).then((name) => (name ? caches.open(name).then((c) => c.keys()).then((list) => list.map((r) => r.url)) : []))`);
+    check('only the reader and the needed language were stored, all from the app itself', readerStored.length === 3 && readerStored.every((u) => u.startsWith(`${origin}/ocr/`)) && readerStored.some((u) => u.endsWith('eng.traineddata.gz')) && readerRequests().every((u) => u.startsWith(origin)), readerStored.map((u) => u.slice(origin.length)).join(' '));
+
+    // The same in Urdu: right-to-left letters need the Urdu reading data (downloaded now) and are harder to read.
+    await goto('more', '#language');
+    await evaluate(`(() => { const sel = document.querySelector('#language'); sel.value = 'ur'; sel.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await waitFor(`document.documentElement.lang === 'ur'`, 5000);
+    const urduShot = await evaluate<string>(`(() => {
+      const c = document.createElement('canvas'); c.width = 900; c.height = 420;
+      const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#111111'; x.font = '38px "Segoe UI", Tahoma, Arial, sans-serif'; x.direction = 'rtl'; x.textAlign = 'right';
+      ${js(URDU_LINES)}.forEach((line, i) => x.fillText(line, 860, 80 + i * 80));
+      return c.toDataURL('image/png');
+    })()`);
+    writeFileSync(files.urduShot, Buffer.from(urduShot.slice(urduShot.indexOf(',') + 1), 'base64'));
+    await scanFile(files.urduShot);
+    await waitFor(`!document.querySelector('#scan-read').closest('.read-text').hidden`, 30000);
+    await evaluate(`document.querySelector('#scan-read').click()`);
+    const urduOk = await waitFor(`${RESULT} && ${RESULT}.dataset.kind === 'message' && ${RESULT}.dataset.source === 'picture'`, 60000);
+    const urduLevel = await level();
+    await evaluate(`location.hash = 'check'`);
+    await waitFor(`document.querySelector('#check-input')`, 5000);
+    const urduRead = urduOk ? await evaluate<string>(`document.querySelector('#check-input').value`) : '';
+    const urduWords = URDU_LINES.join(' ').replace(/۔/g, '').split(' ');
+    const urduFound = urduWords.filter((w) => urduRead.includes(w)).length;
+    check('an Urdu screenshot is read with the Urdu data', urduOk && urduFound >= 20, `${urduFound} of ${urduWords.length} words read exactly; level ${urduLevel}; read: ${urduRead.split(String.fromCharCode(10)).join(' | ')}`);
+    await goto('more', '#language');
+    await evaluate(`(() => { const sel = document.querySelector('#language'); sel.value = ''; sel.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await waitFor(`document.documentElement.lang === 'en'`, 5000);
+    await goto('check', '#check-input');
+    await evaluate(`(() => { const i = document.querySelector('#check-input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+
     // ---- 2. Shut the server down: everything from here on is offline -------------------
     await server.close();
     serverClosed = true;
@@ -346,6 +408,14 @@ async function main(): Promise<void> {
 
     await scanFile(files.noCode);
     check('picture without a code: clear message, no result', await waitFor(`document.querySelector('#scan-status')?.textContent.includes('No QR code was found')`, 30000));
+    await scanFile(files.textShot);
+    await waitFor(`!document.querySelector('#scan-read').closest('.read-text').hidden`, 30000);
+    await evaluate(`document.querySelector('#scan-read').click()`);
+    check('reading a screenshot works offline after the first use', await waitFor(`${RESULT} && ${RESULT}.dataset.kind === 'message' && ${RESULT}.dataset.source === 'picture'`, 150000), await evaluate<string>(`document.querySelector('#scan-status')?.textContent ?? ''`));
+    await scanFile(files.noCode);
+    await waitFor(`!document.querySelector('#scan-read').closest('.read-text').hidden`, 30000);
+    await evaluate(`document.querySelector('#scan-read').click()`);
+    check('a picture without text: clear message, no result', await waitFor(`document.querySelector('#scan-status')?.textContent.includes('No readable text')`, 150000), await evaluate<string>(`document.querySelector('#scan-status')?.textContent ?? ''`));
     await scanFile(files.notPicture);
     check('a file that is not a picture: clear message', await waitFor(`document.querySelector('#scan-status')?.textContent.includes('could not be opened')`, 15000));
 

@@ -95,7 +95,8 @@ For still pictures `still-plan.ts` plans up to ten looks at the picture: the who
 Defined once in `src/app/csp.ts`.
 
 - **In the page (`<meta>`):** `default-src 'none'`, own scripts and styles only, `connect-src 'none'` (the page cannot make any network request from script), `form-action 'none'`, `require-trusted-types-for 'script'`. No inline code, no `eval`, no WebAssembly, no remote hosts.
-- **As an HTTP header** (hosts that support `_headers`, and the local server): the same, but `connect-src 'self'` so that the service worker can download the app's own files, plus `frame-ancestors 'none'`. Both policies apply to the page, so the page still gets `connect-src 'none'`.
+- **Text reader.** `src/app/ocr.ts` (page, loaded on request) asks the service worker to store `ocr/worker.js`, `ocr/core.js` and the language data in a cache of their own (`ocrCacheName()`, kept across updates), takes the language data out of that cache, and hands it with the picture to the reader's worker by message. `ocr/worker.js` is the unchanged tesseract.js worker with `src/app/ocr-guard.ts` placed in front of it by the build. The plan (languages, file names, sizes) is in `src/lib/ocr-plan.ts`.
+- **As an HTTP header** (hosts that support `_headers`, and the local server): the same, but `connect-src 'self'` so that the service worker can download the app's own files, plus `frame-ancestors 'none'`, and `'wasm-unsafe-eval'` in `script-src` for the text reader's worker. Both policies apply to the page, so the page still gets `connect-src 'none'` and no WebAssembly.
 - On hosts without headers (GitHub Pages), the app refuses to run inside a frame with a script check instead of `frame-ancestors`.
 - The service worker refuses every request to another origin, and the worker deletes its own network functions.
 

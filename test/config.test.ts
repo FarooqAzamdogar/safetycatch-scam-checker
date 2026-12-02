@@ -71,8 +71,15 @@ describe('Content Security Policy', () => {
     assert.equal(directives(CSP_META).get('form-action'), "'none'");
   });
 
-  test('only own scripts and styles; nothing inline, no eval, no WebAssembly, no remote host', () => {
-    for (const policy of [CSP_META, CSP_HEADER]) {
+  test('the page can run no WebAssembly; only the header (which the text reader worker follows) allows it', () => {
+    assert.equal(directives(CSP_META).get('script-src'), "'self'");
+    assert.ok(!/unsafe|wasm/.test(CSP_META), CSP_META);
+    assert.equal(directives(CSP_HEADER).get('script-src'), "'self' 'wasm-unsafe-eval'");
+  });
+
+  test('only own scripts and styles; nothing inline, no eval, no remote host', () => {
+    for (const full of [CSP_META, CSP_HEADER]) {
+      const policy = full.replace(" 'wasm-unsafe-eval'", '');
       const d = directives(policy);
       assert.equal(d.get('script-src'), "'self'");
       assert.equal(d.get('style-src'), "'self'");

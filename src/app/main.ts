@@ -11,6 +11,7 @@
 import type { CheckSource } from '../lib/check.ts';
 import { addEntry, entryFor, type HistoryEntry } from '../lib/history.ts';
 import { type Catalog, dirOf, en, makeTranslator, type MessageKey, pickLocale, type Translator } from '../lib/i18n/index.ts';
+import { hasEnoughText } from '../lib/ocr-plan.ts';
 import { severityRank } from '../lib/open-policy.ts';
 import { combineShare, parseLaunch, readStashMeta, type SharedFields } from '../lib/share.ts';
 import { SHARE_CACHE, SHARE_META_KEY, shareFileKey } from '../lib/sw-logic.ts';
@@ -50,6 +51,10 @@ let notice: { route: 'check' | 'scan'; key: MessageKey } | null = null;
 let entries: HistoryEntry[] = settings.history ? loadHistory() : [];
 let dispose: (() => void) | null = null;
 let autoStartCamera = false;
+/** A shared picture without a QR code, waiting on the scan screen to have its text read. */
+let pendingPicture: Blob | null = null;
+/** The result on screen is for text that the app read from a picture (it may hold reading mistakes). */
+let readFromPicture = false;
 let installPrompt: InstallPromptEvent | null = null;
 let offlineReady = false;
 let waitingWorker: ServiceWorker | null = null;
@@ -119,6 +124,7 @@ function render(moveFocus = true): void {
     route = 'check';
   }
   if (notice && notice.route !== route) notice = null;
+  if (route !== 'scan') pendingPicture = null;
   const note = notice ? t(notice.key) : null;
   clear(main);
   main.setAttribute('data-route', route);
@@ -129,16 +135,25 @@ function render(moveFocus = true): void {
       renderResult(shown, {
         t,
         count: answer.count,
+        fromPicture: readFromPicture,
         announce,
         onAgain: () => {
           if (shown.kind === 'qr') autoStartCamera = shown.source === 'camera';
-          else draft = '';
+          else if (!readFromPicture) draft = ''; // text read from a picture stays in the box, to be corrected
           go(shown.kind === 'qr' ? 'scan' : 'check');
         },
       }),
     );
   } else if (route === 'scan') {
-    const view = renderScan({ t, checker, notice: note, autoStart: autoStartCamera, onResult: (found) => showAnswer(found, found.result ? { kind: 'codes', inputs: [found.result.input], source: found.result.source } : null) });
+    const view = renderScan({
+      t,
+      checker,
+      notice: note,
+      autoStart: autoStartCamera,
+      pending: pendingPicture,
+      readText: (file, onStage) => readPicture(file, pendingPicture === file ? 'share' : 'picture', onStage),
+      onResult: (found) => showAnswer(found, found.result ? { kind: 'codes', inputs: [found.result.input], source: found.result.source } : null),
+    });
     autoStartCamera = false;
     dispose = view.dispose;
     main.append(view.element);
@@ -209,8 +224,9 @@ function render(moveFocus = true): void {
 }
 
 /** Show a result, remember it in the history if that is switched on, and announce it. */
-function showAnswer(found: Answer, again: Redo | null): void {
+function showAnswer(found: Answer, again: Redo | null, fromPicture = false): void {
   if (!found.result) return;
+  readFromPicture = fromPicture;
   answer = found;
   redo = again;
   notice = null;
@@ -235,6 +251,42 @@ async function runText(input: string, source: CheckSource): Promise<void> {
   } catch {
     // Fail safe: no verdict at all is better than a wrong "safe".
     fail('check', 'check.loadFailed');
+  }
+}
+
+const OCR_PROBLEM = {
+  unsupported: 'scan.textUnsupported',
+  download: 'scan.textDownloadFailed',
+  'bad-image': 'scan.badImage',
+  failed: 'scan.textFailed',
+} as const satisfies Record<string, MessageKey>;
+
+/**
+ * Read the text in a picture on this device and check it like a pasted
+ * message. Returns null when the result is being shown, or the message that
+ * says why there is none.
+ */
+async function readPicture(file: Blob, source: CheckSource, onStage: (stage: 'prepare' | 'read', fraction: number) => void): Promise<MessageKey | null> {
+  let text: string;
+  try {
+    const { readPictureText } = await import('./ocr.ts');
+    const outcome = await readPictureText(file, locale, onStage);
+    if (!outcome.ok) return OCR_PROBLEM[outcome.problem];
+    text = outcome.text;
+  } catch {
+    return 'scan.loadFailed';
+  }
+  if (!hasEnoughText(text)) return 'scan.textNone';
+  try {
+    const found = await checker.checkText(text, source);
+    if (!found.result) return 'scan.textNone';
+    // The text that was read goes into the box on the first screen, so the person can see and correct it.
+    draft = text;
+    showAnswer(found, { kind: 'text', input: text, source }, true);
+    return null;
+  } catch {
+    // Fail safe: no verdict at all is better than a wrong "safe".
+    return 'check.loadFailed';
   }
 }
 
@@ -345,7 +397,11 @@ async function handleLaunch(): Promise<boolean> {
     if (words?.result && severityRank(words.result.display) > severityRank(code.result.display)) showAnswer(words, { kind: 'text', input: text, source: 'share' });
     else showAnswer(code, { kind: 'codes', inputs: [code.result.input], source: 'share' });
   } else if (text.trim() !== '') await runText(text, 'share');
-  else if (files.length > 0) fail('scan', 'scan.noCodeShared');
+  else if (files.length > 0) {
+    // No code: the picture may be a screenshot of a message. Offer to read its text.
+    pendingPicture = files[0] ?? null;
+    fail('scan', 'scan.noCodeShared');
+  }
   else fail('check', 'check.sharedEmpty');
   return true;
 }
@@ -378,6 +434,30 @@ async function registerServiceWorker(): Promise<void> {
   } catch {
     /* without a service worker the app still works while online */
   }
+}
+
+/**
+ * Run something once the first screen is really on the glass: when the browser
+ * reports its first paint, or after a short wait where it does not report one
+ * (an old browser, or a tab opened in the background).
+ */
+function afterFirstPaint(run: () => void): void {
+  let done = false;
+  const go = (): void => {
+    if (done) return;
+    done = true;
+    run();
+  };
+  try {
+    new PerformanceObserver((list, observer) => {
+      if (list.getEntriesByName('first-contentful-paint').length === 0) return;
+      observer.disconnect();
+      go();
+    }).observe({ type: 'paint', buffered: true });
+  } catch {
+    /* paint timing is not available here: the timer below does it */
+  }
+  setTimeout(go, 1500);
 }
 
 async function boot(): Promise<void> {
@@ -414,7 +494,7 @@ async function boot(): Promise<void> {
   // a cheap phone loading it competes with drawing the first screen. After a
   // share the engine is already starting for the shared item, and this is
   // queued behind that check, so the shared item is never kept waiting.
-  requestAnimationFrame(() => setTimeout(() => checker.warm(), 0));
+  afterFirstPaint(() => checker.warm());
 }
 
 void boot();

@@ -47,6 +47,8 @@ export function classifyRequest(url: string, scopeUrl: string, method: string, m
   return page === '/' || page === '' || page === '/index.html' || page === `/${SHARE_ACTION}` ? 'navigate' : 'cache-first';
 }
 
+import { OCR_DIR, OCR_VERSION } from './ocr-plan.ts';
+
 const CACHE_PREFIX = 'safetycatch-scam-checker-';
 /** Private cache where a share waits until the page reads it. It is never part of the offline copy of the app. */
 export const SHARE_CACHE = 'safetycatch-scam-checker-share-v1';
@@ -61,7 +63,27 @@ export function cacheName(version: string): string {
   return `${CACHE_PREFIX}app-${version}`;
 }
 
-/** Caches from older versions of this app (to delete on activation). The share stash is kept. */
+/**
+ * Cache of the text reader's files (see ocr-plan.ts). It is filled only when a
+ * person asks for a picture to be read, and it survives app updates, so the
+ * several megabytes are downloaded once and not again with every new version.
+ */
+export function ocrCacheName(): string {
+  return `${CACHE_PREFIX}ocr-${OCR_VERSION}`;
+}
+
+/** Is this address one of the text reader's files (inside the app's own `ocr/` folder)? */
+export function isOcrAsset(url: string, scopeUrl: string): boolean {
+  try {
+    const u = new URL(url);
+    const scope = new URL(scopeUrl);
+    return u.origin === scope.origin && u.pathname.startsWith(`${scope.pathname.replace(/\/+$/, '')}/${OCR_DIR}/`);
+  } catch {
+    return false;
+  }
+}
+
+/** Caches from older versions of this app (to delete on activation). The share stash and the current text reader are kept. */
 export function staleCaches(keys: readonly string[], current: string): string[] {
-  return keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== current && k !== SHARE_CACHE);
+  return keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== current && k !== SHARE_CACHE && k !== ocrCacheName());
 }

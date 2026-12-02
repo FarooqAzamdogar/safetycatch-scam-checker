@@ -18,5 +18,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "files": ["src/app/sw.ts", "src/app/worker.ts"]
+  "files": ["src/app/sw.ts", "src/app/worker.ts", "src/app/ocr-guard.ts"]
 }

@@ -9,7 +9,7 @@ SafetyCatch Mobile is the phone companion of the [SafetyCatch](../README.md) sui
 - **Suspicious call?** A one-page offline guide for the moment someone phones as "your bank", "the police" or "your son": when to hang up, what to do next, and how a family code word works.
 - **Safe QR scanner.** Point the camera at a code, or pick a photo or screenshot. SafetyCatch tells you **what the code does** ("Links a new device to your WhatsApp account", "Asks you to pay 499.00 INR to Example Store", "Adds the Wi-Fi network “Cafe Guest”", "Opens a Microsoft page where you type a sign-in code") and never opens it by itself.
 
-**Status: 0.1.0, built and tested on a desktop computer only.** 251 unit tests and 70 real-browser smoke checks pass. It has **not** been tested on a real phone yet and has not been deployed. See [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md).
+**Status: 0.1.0, built and tested on a desktop computer only.** 261 unit tests and 81 real-browser smoke checks pass. It has **not** been tested on a real phone yet and has not been deployed. See [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md).
 
 ## Who it is for
 
@@ -76,9 +76,11 @@ pnpm run smoke        # real-browser test; needs Chrome or Edge (set CHROME_PATH
 
 How this is enforced, in three layers:
 
-1. **Content Security Policy.** The page may load only its own scripts, styles and icons. `connect-src 'none'`: scripts in the page cannot make any request at all. No inline code, no `eval`, no WebAssembly, no forms that post anywhere, Trusted Types required.
+1. **Content Security Policy.** The page may load only its own scripts, styles and icons. `connect-src 'none'`: scripts in the page cannot make any request at all. No inline code, no `eval`, no WebAssembly in the page, no forms that post anywhere, Trusted Types required.
 2. **Service worker.** It refuses every request to any other server and never forwards a share.
-3. **Background worker.** The worker that runs the engine and the QR decoder deletes its own network functions when it starts.
+3. **Background workers.** The worker that runs the engine and the QR decoder deletes its own network functions when it starts. So does the optional text reader's worker (below).
+
+**One download on request.** Reading the text in a screenshot needs a text reader (Tesseract as WebAssembly) and language data, 7 to 9 MB together. They are not part of the app. The first time you tap "Read the text in this picture", the service worker fetches them from the app's own site and keeps them; after that it works offline. The picture is never sent anywhere: it is read in a worker that has no network functions.
 
 The smoke test checks all three in a real browser, and the build fails if the page code contains a network call.
 
@@ -101,7 +103,7 @@ Please read these. A tool that hides its limits is dangerous.
 - **"No warning signs found" is not "safe".** The engine uses rules, not a list of known bad websites and no reputation service. A brand-new phishing website with an ordinary-looking name and an ordinary message can pass without a warning.
 - **It cannot read your SMS inbox or any other app**, by design. You choose what to check. It also cannot warn you by itself while you are reading a message.
 - **No Share menu on iPhone.** iOS does not allow web apps to receive shares. Use Paste and the scanner.
-- **It cannot read text inside pictures.** A screenshot of a message is only searched for QR codes. Paste the text instead (on-device text recognition is on the roadmap).
+- **Reading text in pictures makes mistakes.** A screenshot of a message can be read on the device, but letters and links can be misread, most of all in photos of a screen, small or decorative fonts and Nastaliq Urdu. The app shows the text it read so you can compare it. It was tested with clean screenshots in Chrome only; on iPhone and Firefox it may say that it cannot read pictures.
 - **QR codes can be hard to read** when blurred, tilted, small, on a glossy screen or in poor light, especially on iPhone, where the app has to use its own decoder (see [docs/QR_DECODER.md](docs/QR_DECODER.md)). Dense codes, such as a WhatsApp or Signal linking code, need the camera close. Only QR codes are read, no other barcode types.
 - **It sees the code, not where it leads.** It does not follow links, so it cannot see a redirect behind a link shortener or what a page shows after it loads.
 - **The first check is slow.** The engine needs one to two and a half seconds to get ready on a fast computer (measured in the smoke test) and probably several seconds on a cheap phone (not measured yet). The app prepares it in the background, but a check right after opening (which is what a share does) waits for it.
@@ -135,7 +137,7 @@ The page itself stays small; the engine runs in a background worker so that a sl
 ## Tests
 
 - **251 unit tests** (`node --test`, TypeScript run directly): share-target parsing, link extraction and de-duplication, safe link display, the combined verdict, a view-model for every kind of QR payload, the open policy, history capping, the share text, language catalogs (complete, same placeholders, really translated), the service-worker policy, the manifest and CSP, colour contrast in both themes, the fallback decoder and the still-picture strategy, and the worker's request handler.
-- **70 smoke checks** in headless Chrome (`pnpm run smoke`): installs and works offline; the engine worker starts only after the first paint; scam text is high and an ordinary message is safe; shares arrive by address (GET) and through the service worker (POST, text and picture) with the server switched off; QR pictures drawn by the test's own encoder are decoded by the bundled decoder and classified; **the camera path runs against Chrome's fake camera**; nothing opens without a tap and the friction dialog works; languages and right-to-left; no sideways scrolling at 320 px; history; the camera code and the decoder load only when needed; the path for browsers with their own QR detector (run with a stand-in detector); the CSP blocks every outbound request; no console errors.
+- **81 smoke checks** in headless Chrome (`pnpm run smoke`): installs and works offline; the text in an English and an Urdu screenshot is read on the device (first with the one-time download, then offline) and checked; the engine worker starts only after the first paint; scam text is high and an ordinary message is safe; shares arrive by address (GET) and through the service worker (POST, text and picture) with the server switched off; QR pictures drawn by the test's own encoder are decoded by the bundled decoder and classified; **the camera path runs against Chrome's fake camera**; nothing opens without a tap and the friction dialog works; languages and right-to-left; no sideways scrolling at 320 px; history; the camera code and the decoder load only when needed; the path for browsers with their own QR detector (run with a stand-in detector); the CSP blocks every outbound request; no console errors.
 - The QR pictures in the tests come from a small encoder written for the tests (`test/helpers/qr-encode.ts`), checked bit for bit against an independent encoder, so the decoder is not tested with its own output.
 
 ## Dependencies

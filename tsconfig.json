@@ -22,5 +22,5 @@
     "forceConsistentCasingInFileNames": true
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"],
-  "exclude": ["src/app/sw.ts", "src/app/worker.ts", "node_modules", "dist"]
+  "exclude": ["src/app/sw.ts", "src/app/worker.ts", "src/app/ocr-guard.ts", "node_modules", "dist"]
 }

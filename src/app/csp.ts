@@ -12,13 +12,13 @@
 // - `form-action 'none'`: nothing typed or pasted can be posted anywhere.
 // - `require-trusted-types-for 'script'`: in browsers that support Trusted
 //   Types, assigning a string to innerHTML or to a script URL throws. The app
-//   has one policy (`ag-urls`) that can only name its own two worker scripts.
+//   has one policy (`ag-urls`) that can only name its own three worker scripts.
 // - The camera stream is not a network resource; `media-src 'none'` still
 //   blocks loading any audio or video file.
 
-const COMMON: readonly string[] = [
+const common = (scriptSrc: string): readonly string[] => [
   "default-src 'none'",
-  "script-src 'self'",
+  `script-src ${scriptSrc}`,
   "style-src 'self'",
   "img-src 'self'",
   "worker-src 'self'",
@@ -40,7 +40,7 @@ const TRUSTED_TYPES: readonly string[] = ["require-trusted-types-for 'script'", 
  * Policy of the page, placed in a <meta> tag. It is the strictest one: the
  * page itself can make no network connections at all.
  */
-export const CSP_META = [...COMMON, "connect-src 'none'", ...TRUSTED_TYPES].join('; ');
+export const CSP_META = [...common("'self'"), "connect-src 'none'", ...TRUSTED_TYPES].join('; ');
 
 /**
  * Policy sent as an HTTP header by hosts that support headers (and by the
@@ -49,8 +49,15 @@ export const CSP_META = [...COMMON, "connect-src 'none'", ...TRUSTED_TYPES].join
  * app's own files to store them for offline use, so the header allows
  * `connect-src 'self'`; the page's <meta> policy above is applied on top of it
  * and removes even that for the page. `frame-ancestors` only works in a header.
+ *
+ * `'wasm-unsafe-eval'` is here for one file: the optional text reader
+ * (`ocr/worker.js`, a worker that is started only when a person asks for a
+ * picture to be read) is WebAssembly. A worker follows the policy of its own
+ * file, which is this header. The page follows this header AND its <meta>
+ * policy, and the <meta> policy does not allow WebAssembly, so the page still
+ * cannot run any.
  */
-export const CSP_HEADER = [...COMMON, "connect-src 'self'", "frame-ancestors 'none'"].join('; ');
+export const CSP_HEADER = [...common("'self' 'wasm-unsafe-eval'"), "connect-src 'self'", "frame-ancestors 'none'"].join('; ');
 
 export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
   'Content-Security-Policy': CSP_HEADER,

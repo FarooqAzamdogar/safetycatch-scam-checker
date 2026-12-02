@@ -38,6 +38,18 @@ scripts/build.ts).
 Not shipped in the app
 -------------------------------------------------------------------------------
 
+Optional text reader (dist/ocr/, copied by the build, downloaded by the app
+only on request):
+  tesseract.js 7.0.0 (Apache-2.0), https://github.com/naptha/tesseract.js
+    its worker script bundles buffer (MIT), ieee754 (BSD-3-Clause),
+    regenerator-runtime (MIT) and zlib.js (MIT)
+  tesseract.js-core 6.1.2 (Apache-2.0): Tesseract OCR (Apache-2.0) and
+    Leptonica (BSD-2-Clause) compiled to WebAssembly
+  @tesseract.js-data 1.0.0: language data of the Tesseract project
+    (tessdata_best, Apache-2.0) for English, Spanish, French, Portuguese,
+    Arabic, Hindi, Urdu and Indonesian
+  The licence texts are in dist/licenses.txt.
+
 Development tools: TypeScript (Apache-2.0), esbuild (MIT), @types/node (MIT).
 
 test/helpers/qr-encode.ts is a QR Code encoder written for this project's

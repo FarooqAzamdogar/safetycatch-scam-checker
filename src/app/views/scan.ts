@@ -4,6 +4,7 @@
 // "Scan a QR code safely": explains why the camera is needed BEFORE asking for
 // it, shows the camera preview, and offers "scan from a picture". A decoded
 // code is classified and shown as a result. Nothing is ever opened from here.
+// A picture without a code (a screenshot of a message) can have its text read.
 
 import type { MessageKey, Translator } from '../../lib/i18n/index.ts';
 import type { Answer, Checker } from '../checker.ts';
@@ -22,6 +23,13 @@ export interface ScanContext {
   notice: string | null;
   /** Start the camera at once. Only set when the person just tapped "Scan another code". */
   autoStart: boolean;
+  /** A picture without a QR code that is waiting to have its text read (a shared screenshot). */
+  pending: Blob | null;
+  /**
+   * Read the text in a picture and check it. Resolves to null when the result
+   * is being shown, or to the message that says why there is none.
+   */
+  readText: (file: Blob, onStage: (stage: 'prepare' | 'read', fraction: number) => void) => Promise<MessageKey | null>;
 }
 
 /** A rendered screen plus a way to release what it holds (the camera). */
@@ -115,6 +123,32 @@ export function renderScan(ctx: ScanContext): View {
     }
   }
 
+  // A picture without a code: offer to read its text (a screenshot of a message).
+  let unread: Blob | null = ctx.pending;
+  const readHint = h('p', { class: 'hint', id: 'scan-read-hint', text: t('scan.readTextHint') });
+  const read = button(t('scan.readText'), 'primary large', () => {
+    const picture = unread;
+    if (!picture) return;
+    read.disabled = true;
+    pick.disabled = true;
+    status.textContent = t('scan.textPreparing');
+    void ctx
+      .readText(picture, (stage, fraction) => {
+        if (!disposed) status.textContent = stage === 'prepare' ? t('scan.textPreparing') : t('scan.textReading', { percent: Math.round(fraction * 100) });
+      })
+      .then((problem) => {
+        if (disposed || problem === null) return;
+        status.textContent = t(problem);
+        read.disabled = false;
+        pick.disabled = false;
+      });
+  }, 'message', { id: 'scan-read' });
+  const readBox = h('div', { class: 'read-text', attrs: { hidden: unread === null } }, read, readHint);
+  const offerText = (picture: Blob | null): void => {
+    unread = picture;
+    readBox.hidden = picture === null;
+  };
+
   // Scan from a picture: a normal file picker; the picture never leaves the page.
   const file = h('input', { id: 'scan-file', class: 'visually-hidden', attrs: { type: 'file', accept: 'image/*', tabindex: '-1', 'aria-hidden': 'true' } });
   const pick = button(t('scan.fromPicture'), 'secondary large', () => file.click(), 'picture', { id: 'scan-pick' });
@@ -123,6 +157,7 @@ export function renderScan(ctx: ScanContext): View {
     file.value = '';
     if (!chosen) return;
     stopCamera();
+    offerText(null);
     pick.disabled = true;
     status.textContent = t('scan.reading');
     void loadScanner()
@@ -130,7 +165,10 @@ export function renderScan(ctx: ScanContext): View {
       .then((answer) => {
         if (disposed) return;
         if (answer.result) ctx.onResult(answer);
-        else status.textContent = t(answer.unreadable ? 'scan.badImage' : 'scan.noCode');
+        else {
+          status.textContent = t(answer.unreadable ? 'scan.badImage' : 'scan.noCode');
+          if (!answer.unreadable) offerText(chosen);
+        }
       })
       .catch(() => {
         if (!disposed) status.textContent = t('scan.loadFailed');
@@ -156,6 +194,7 @@ export function renderScan(ctx: ScanContext): View {
     why,
     start,
     status,
+    readBox,
     h('hr'),
     pick,
     file,

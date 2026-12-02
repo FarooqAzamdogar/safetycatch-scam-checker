@@ -42,10 +42,11 @@ The app will be at `https://<owner>.github.io/<repository>/`. A project site liv
 - The Content Security Policy is also in a `<meta>` tag, which works everywhere.
 - `frame-ancestors` and `Permissions-Policy` only exist as headers. Without them the app protects itself from being framed with a script check, and the camera permission keeps its normal browser default (allowed for the page itself, asked for every time).
 - The `Referrer-Policy` is also set with a `<meta>` tag.
+- The optional text reader (`ocr/`, about 17 MB of files of which a visitor downloads 7 to 9 MB, and only on request) is served like any other file. Its worker needs WebAssembly: on a host with headers the header policy allows it for that worker; on GitHub Pages the worker file has no policy of its own. This was tested with the local server (headers) in Chrome only.
 
 ## Hosts with header support (recommended)
 
-`dist/_headers` is written by the build for hosts that read that file (Cloudflare Pages, Netlify). It sets the Content Security Policy as a header for every file, including the two worker scripts, plus `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy` (camera for the app itself only) and `Cross-Origin-Opener-Policy`, and `Cache-Control: no-cache` for `sw.js` and `index.html`.
+`dist/_headers` is written by the build for hosts that read that file (Cloudflare Pages, Netlify). It sets the Content Security Policy as a header for every file, including the worker scripts, plus `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy` (camera for the app itself only) and `Cross-Origin-Opener-Policy`, and `Cache-Control: no-cache` for `sw.js` and `index.html`.
 
 For other servers, send the same headers. They are listed in `src/app/csp.ts`. Example for nginx:
 

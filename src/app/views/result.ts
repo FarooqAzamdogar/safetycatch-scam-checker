@@ -23,6 +23,8 @@ export interface ResultContext {
   t: Translator;
   /** Number of QR codes found in the scanned picture (1 or more). */
   count: number;
+  /** The checked text was read from a picture by the app (it may hold reading mistakes). */
+  fromPicture: boolean;
   /** Go back to checking or scanning. */
   onAgain: () => void;
   /** Say something to screen-reader users and show it briefly. */
@@ -134,6 +136,7 @@ export function renderResult(result: CheckResult, ctx: ResultContext): HTMLEleme
   const checked = h('p', { class: 'checked', text: t(`result.checked.${result.kind}`) });
   if (result.source === 'share') checked.append(' · ', t('result.shared'));
   root.append(checked);
+  if (ctx.fromPicture) root.append(h('p', { class: 'note', attrs: { 'data-note': 'from-picture' }, text: t('result.fromPicture') }));
   if (ctx.count > 1) root.append(h('p', { class: 'note', text: t('result.multiCodes', { count: ctx.count }) }));
   if (result.notes.length > 0) root.append(h('ul', { class: 'notes' }, ...result.notes.map((n) => h('li', { class: 'note', attrs: { 'data-note': n.id }, text: n.text }))));
 

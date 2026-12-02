@@ -29,12 +29,22 @@
     "offline"
   ],
   "dependencies": {
-    "safetycatch-engine": "link:../safetycatch-engine",
-    "qr": "0.7.2"
+    "qr": "0.7.2",
+    "safetycatch-engine": "link:../safetycatch-engine"
   },
   "devDependencies": {
+    "@tesseract.js-data/ara": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/fra": "1.0.0",
+    "@tesseract.js-data/hin": "1.0.0",
+    "@tesseract.js-data/ind": "1.0.0",
+    "@tesseract.js-data/por": "1.0.0",
+    "@tesseract.js-data/spa": "1.0.0",
+    "@tesseract.js-data/urd": "1.0.0",
     "@types/node": "24.19.4",
     "esbuild": "0.28.2",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "6.1.2",
     "typescript": "7.0.2"
   },
   "packageManager": "pnpm@11.29.0"

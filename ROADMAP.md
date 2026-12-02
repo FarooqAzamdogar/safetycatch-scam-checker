@@ -46,7 +46,7 @@ Version 0.1.0 is built and passes its automated tests on a desktop computer. It 
 - No access to the SMS inbox or to other apps, by design. The app cannot warn by itself.
 - No share target on iPhone.
 - No reputation data: a new scam website with a neutral name can pass.
-- Text inside pictures is not read.
+- Text in pictures is read with Tesseract, tested only on clean screenshots in Chrome. Open: real phone screenshots and photos of a screen, Nastaliq Urdu, dark mode, iPhone and Firefox (worker policy), a measured error rate per language, and reading chat screenshots so that the two speakers stay apart.
 - If the offline copy was cleared while the app stays installed, a share reaches the web server (see the README).
 - The first check after a share is slow on slow phones.
 - The fallback decoder is weaker than a phone's own scanner on blurred, tilted or very dense codes.

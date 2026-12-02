@@ -11,7 +11,7 @@ import type { WorkerRequest, WorkerResponse } from '../lib/protocol.ts';
 import { TRUSTED_TYPES_POLICY } from './csp.ts';
 
 /** The app's own scripts that may be started as workers. */
-type ScriptPath = './sw.js' | './checker.js';
+type ScriptPath = './sw.js' | './checker.js' | './ocr/worker.js';
 
 interface TrustedTypesLike {
   createPolicy(name: string, rules: { createScriptURL(input: string): string }): { createScriptURL(input: string): unknown };
@@ -22,7 +22,7 @@ let policy: { createScriptURL(input: string): unknown } | null | undefined;
 /**
  * Address of one of the app's own worker scripts. Where the browser enforces
  * Trusted Types, the single policy below is the only way to name a script, and
- * it accepts nothing but these two fixed paths.
+ * it accepts nothing but these three fixed paths.
  */
 export function scriptUrl(path: ScriptPath): string {
   if (policy === undefined) {
@@ -31,7 +31,7 @@ export function scriptUrl(path: ScriptPath): string {
       policy = tt
         ? tt.createPolicy(TRUSTED_TYPES_POLICY, {
             createScriptURL: (input) => {
-              if (input === './sw.js' || input === './checker.js') return input;
+              if (input === './sw.js' || input === './checker.js' || input === './ocr/worker.js') return input;
               throw new TypeError('not an app script');
             },
           })

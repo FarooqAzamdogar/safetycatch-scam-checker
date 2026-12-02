@@ -9,17 +9,22 @@
 // the CSP), _headers, and the service worker with its precache list and a
 // content-based version. Then check the output: the page code must contain no
 // network or HTML-injection calls and no remote addresses.
+//
+// The optional text reader (dist/ocr/) is copied from the tesseract packages.
+// It is not part of the offline copy that every visitor downloads: it is
+// fetched only when a person asks for the text in a picture to be read.
 
 import { ENGINE_VERSION } from 'safetycatch-engine';
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { CSP_META, SECURITY_HEADERS } from '../src/app/csp.ts';
 import { buildManifest, THEME_COLOR } from '../src/app/manifest.ts';
 import { en } from '../src/lib/i18n/en.ts';
+import { OCR_CORE, OCR_DIR, ocrDataPath, OCR_LANGS, OCR_WORKER } from '../src/lib/ocr-plan.ts';
 import { APP_NAME, VERSION } from '../src/version.ts';
 import { ICON_SVG, renderIcon } from './icons.ts';
 
@@ -92,6 +97,13 @@ ${'='.repeat(79)}
     ['safetycatch-engine: NOTICE', await readFile(path.join(engine, 'NOTICE'), 'utf8')],
     ['qr: MIT License', await readFile(path.join(ROOT, 'node_modules', 'qr', 'LICENSE-MIT'), 'utf8')],
     ['tldts and tldts-core: MIT License', await first([path.join(engine, 'node_modules', 'tldts', 'LICENSE'), path.join(ROOT, 'node_modules', 'tldts', 'LICENSE')])],
+    ['Text reader (ocr/worker.js): tesseract.js, Apache License 2.0 (text at the end of this file)', await readFile(path.join(ROOT, 'node_modules', 'tesseract.js', 'LICENSE.md'), 'utf8')],
+    ['Text reader (ocr/worker.js): notices of the code bundled inside it', await readFile(path.join(ROOT, 'node_modules', 'tesseract.js', 'dist', 'worker.min.js.LICENSE.txt'), 'utf8')],
+    ['Text reader (ocr/core.js): tesseract.js-core (Tesseract OCR and Leptonica compiled to WebAssembly)', await readFile(path.join(ROOT, 'node_modules', 'tesseract.js-core', 'LICENSE'), 'utf8')],
+    [
+      'Text reader (ocr/lang/*.traineddata.gz): Tesseract language data',
+      'The language data files are the "best" LSTM models of the Tesseract OCR project\n(https://github.com/tesseract-ocr/tessdata_best), in the integer form published as\n@tesseract.js-data (https://github.com/naptha/tessdata). Apache License 2.0.',
+    ],
     ['SafetyCatch Mobile and safetycatch-engine: Apache License 2.0', await readFile(path.join(ROOT, 'LICENSE'), 'utf8')],
   ];
   return parts.map(([title, text]) => `${rule}${title}${rule}
@@ -175,8 +187,32 @@ async function main(): Promise<void> {
   await writeFile(path.join(DIST, '.nojekyll'), '');
   await writeFile(path.join(DIST, 'licenses.txt'), await licenseNotices());
 
+  // 3b. The optional text reader. Its worker is the unchanged tesseract.js
+  //     worker with our network guard in front of it (src/app/ocr-guard.ts).
+  await mkdir(path.join(DIST, OCR_DIR, 'lang'), { recursive: true });
+  const guard = await build({
+    absWorkingDir: ROOT,
+    entryPoints: ['src/app/ocr-guard.ts'],
+    bundle: true,
+    format: 'iife',
+    minify: true,
+    target: TARGET,
+    write: false,
+    logLevel: 'warning',
+  });
+  const upstreamWorker = await readFile(path.join(ROOT, 'node_modules', 'tesseract.js', 'dist', 'worker.min.js'), 'utf8');
+  await writeFile(path.join(DIST, OCR_WORKER), `${guard.outputFiles[0]?.text ?? ''}\n${upstreamWorker}`);
+  await copyFile(path.join(ROOT, 'node_modules', 'tesseract.js-core', 'tesseract-core-simd-lstm.wasm.js'), path.join(DIST, OCR_CORE));
+  for (const lang of OCR_LANGS) {
+    await copyFile(path.join(ROOT, 'node_modules', '@tesseract.js-data', lang, '4.0.0_best_int', `${lang}.traineddata.gz`), path.join(DIST, ocrDataPath(lang)));
+  }
+
   // 4. Service worker with the precache list and a content-based version.
-  const files = (await listFiles(DIST)).filter((f) => f !== '_headers' && f !== '.nojekyll' && !f.endsWith('.map'));
+  //    The text reader is left out of both: it is stored on request, in its own cache.
+  const isReader = (f: string): boolean => f.startsWith(`${OCR_DIR}/`);
+  const files = (await listFiles(DIST)).filter((f) => f !== '_headers' && f !== '.nojekyll' && !f.endsWith('.map') && !isReader(f));
+  const readerFiles = (await listFiles(DIST)).filter(isReader);
+  if (readerFiles.length !== OCR_LANGS.length + 2) throw new Error(`text reader: expected ${OCR_LANGS.length + 2} files, found ${readerFiles.length}`);
   const hash = createHash('sha256');
   for (const f of files) hash.update(f).update(await readFile(path.join(DIST, f)));
   const version = `${VERSION}-${hash.digest('hex').slice(0, 12)}`;
@@ -224,12 +260,22 @@ async function main(): Promise<void> {
   console.log(`Built ${APP_NAME} Mobile ${version} (engine ${ENGINE_VERSION}) in ${Date.now() - t0} ms -> dist/`);
   group('page: app.js + app.css + index.html', (f) => f === 'app.js' || f === 'app.css' || f === 'index.html');
   group('camera code (loaded on first scan)', (f) => f.startsWith('chunks/scanner'));
-  group('languages (loaded one at a time)', (f) => f.startsWith('chunks/') && !f.startsWith('chunks/scanner'));
+  group('picture text code (on request)', (f) => f.startsWith('chunks/ocr'));
+  group('languages (loaded one at a time)', (f) => f.startsWith('chunks/') && !f.startsWith('chunks/scanner') && !f.startsWith('chunks/ocr'));
   group('worker: detection engine', (f) => f === 'checker.js' || (f.startsWith('worker/') && !f.includes('qr-decode')));
   group('worker: QR decoder (only if needed)', (f) => f.startsWith('worker/') && f.includes('qr-decode'));
   group('service worker', (f) => f === 'sw.js');
   group('icons, manifest, licence notices', (f) => f.startsWith('icons/') || f === 'manifest.webmanifest' || f === 'licenses.txt');
   group('total download', () => true);
+  // Not part of the download above: fetched only when a person asks for a picture to be read.
+  const mb = (n: number): string => `${(n / 1024 / 1024).toFixed(1)} MB`;
+  let readerBase = 0;
+  for (const f of [OCR_WORKER, OCR_CORE]) readerBase += (await stat(path.join(DIST, f))).size;
+  const langSize = async (lang: string): Promise<number> => (await stat(path.join(DIST, ocrDataPath(lang)))).size;
+  const english = await langSize('eng');
+  const perLang: string[] = [];
+  for (const lang of OCR_LANGS) perLang.push(`${lang} ${mb(readerBase + english + (lang === 'eng' ? 0 : await langSize(lang)))}`);
+  console.log(`  text reader, on request only: ${perLang.join(', ')} (reader + language data, as stored)`);
 }
 
 main().catch((e: unknown) => {

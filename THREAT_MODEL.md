@@ -39,8 +39,9 @@ SafetyCatch Mobile is a web app that reads hostile content (scam messages, links
 
 **The page and the network**
 
-- Content Security Policy: own files only, `connect-src 'none'` for the page, no inline code, no `eval`, no WebAssembly, `form-action 'none'`, `base-uri 'none'`, Trusted Types.
+- Content Security Policy: own files only, `connect-src 'none'` for the page, no inline code, no `eval`, no WebAssembly in the page, `form-action 'none'`, `base-uri 'none'`, Trusted Types.
 - The service worker refuses every request to another origin and every method except GET, with one exception: the share-target POST, which it reads itself and never forwards.
+- The optional text reader (Tesseract, WebAssembly) parses untrusted pictures. It runs in its own worker, which gets the picture and the language data by message, has its network and storage functions removed before the reader's code starts, can load exactly one script (the reader, from the app's own folder) and is closed after every picture. The service worker downloads the reader's files only from the app's own `ocr/` folder and only the file names it knows.
 - Framing: `frame-ancestors 'none'` where the host can send headers, and a script check that refuses to run inside a frame everywhere else.
 - No third-party scripts, fonts, analytics or CDNs. The build fails if the page code contains a network call or a remote address.
 
@@ -65,7 +66,10 @@ SafetyCatch Mobile is a web app that reads hostile content (scam messages, links
 - **A compromised phone or browser**, malicious browser extensions, screen recorders, keyboards that upload what is typed, and other people looking at the screen.
 - **What a link leads to.** The app never fetches anything, so it cannot see redirects, the content of a page, or whether a website is on a blocklist. New phishing websites with neutral names pass.
 - **Detection accuracy.** The engine is rule-based and can be wrong in both directions. Attackers can read the open rules and write around them.
-- **Other barcode types** and text inside pictures are not read.
+- **Other barcode types** are not read.
+- **Text read from a picture can be wrong**, and a scammer can make a picture that is read wrongly on purpose (odd fonts, low contrast). A misread message can pass without a warning. The app shows the text it read.
+- **A flaw in the text reader.** Tesseract and Leptonica are large C++ programs. A crafted picture that breaks them is contained by WebAssembly and by the worker having no network or storage, but it could make the reader return any text. The header policy allows WebAssembly (`'wasm-unsafe-eval'`) for that worker; the page's own policy does not.
+- **Worker policy differs by browser.** The design relies on a worker following the policy of its own file. A browser that applies the page's policy to the worker instead will refuse the reader (the app then says it cannot read pictures); it does not make the page weaker.
 - **The browser's own decoder.** On Android the QR code is decoded by the browser (`BarcodeDetector`), which this project does not control.
 - **Denial of service by huge or odd input** is limited by size caps, time limits in the decoder and a 45-second timeout for the worker, but a crafted picture or text could still make one check slow.
 - **Clickjacking on old browsers** that ignore both the header and the script check.
