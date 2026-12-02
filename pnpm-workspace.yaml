@@ -3,3 +3,5 @@
 # directly), so the script is not allowed to run.
 allowBuilds:
   esbuild: false
+  # tesseract.js: its install script only prints a donation notice. Not needed, not allowed to run.
+  'tesseract.js': false
