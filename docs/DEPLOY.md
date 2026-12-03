@@ -1,6 +1,8 @@
 # Deploying SafetyCatch Mobile
 
-The build output (`dist/`) is a plain static site. Any host that serves files over **HTTPS** works. Nothing has been deployed yet; these are the steps for whoever does it.
+The build output (`dist/`) is a plain static site. Any host that serves files over **HTTPS** works.
+
+**Published copy:** https://safetycatch.github.io/safetycatch-scam-checker/ (GitHub Pages, first deployed on 4 December 2026 by the workflow below).
 
 ## What the host must do
 
@@ -27,11 +29,15 @@ Upload the **contents** of `dist/`.
 
 ## GitHub Pages
 
-A ready workflow is in [`workflows/deploy-pages.yml`](workflows/deploy-pages.yml). It is kept under `docs/` so that it does not run by itself, and it has not been executed yet.
+The workflow is [`.github/workflows/deploy-pages.yml`](../.github/workflows/deploy-pages.yml). It runs only when started by hand (**Actions**, then **Deploy to GitHub Pages**, then **Run workflow**) or when a tag such as `v0.1.1` is pushed; ordinary pushes do not publish. Pages is set to Source: **GitHub Actions** in the repository settings. In a fork, set that too before the first run.
 
-1. Copy it to `.github/workflows/deploy-pages.yml`.
-2. Repository settings: **Pages**, then **Build and deployment**, then Source: **GitHub Actions**.
-3. Run it by hand (**Actions**, then **Deploy to GitHub Pages**, then **Run workflow**) or push a tag such as `v0.1.0`.
+After each deploy, run the smoke test against the published copy:
+
+```bash
+SMOKE_URL=https://safetycatch.github.io/safetycatch-scam-checker/ pnpm run smoke
+```
+
+It runs the same 81 checks as the local run; where the local run shuts its server down, it switches the browser to offline mode. The first run on 4 December 2026 passed 81 of 81.
 
 The workflow checks out this repository and the engine next to each other, builds the engine, runs `pnpm audit --prod` and `pnpm run check`, and publishes `dist/`. Every action is pinned to a commit. If the engine repository is private, give the workflow a token that can read it.
 

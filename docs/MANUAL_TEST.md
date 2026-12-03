@@ -6,6 +6,8 @@ Use synthetic test data only. Never test with a real "link a device" code of an 
 
 Write down for every run: date, phone model, system version, browser version, app version (**More**, then **About**), and the address the app was served from.
 
+The published test copy is at **https://safetycatch.github.io/safetycatch-scam-checker/** (since 4 December 2026). Open it in Chrome on Android or Safari on iPhone. On Android, install it (Chrome menu, then **Install app** or **Add to home screen**) before testing "Share to check": only an installed app appears in the Share menu.
+
 ## 0. Prepare test material
 
 On a computer, make a few QR codes with any QR generator you trust and show them on the screen or print them. Suggested contents (all made up):

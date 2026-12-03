@@ -17,6 +17,12 @@
 // Security Policy blocks every outbound request.
 //
 // Set SMOKE_SCREENSHOTS=<folder> to save phone-sized screenshots.
+//
+// Set SMOKE_URL=<address of the app's folder> to test a deployed copy instead
+// of dist/ (for example https://safetycatch.github.io/safetycatch-scam-checker/).
+// The browser is then switched to offline mode where the local run shuts its
+// server down. Run it only against a site you may test: it uses the site like a
+// visitor would, and downloads the text reader (about 8 MB) once.
 
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -117,9 +123,11 @@ async function main(): Promise<void> {
   paste(cameraFrame, renderQr(encodeQr(QR.whatsapp), { scale: 5 }), 150, 60);
   writeFileSync(files.camera, encodeY4m(cameraFrame));
 
-  const server = await startServer(path.join(ROOT, 'dist'), 0, '127.0.0.1');
-  const appUrl = server.url.replace('localhost', '127.0.0.1');
+  const remote = process.env['SMOKE_URL'];
+  const server = remote ? null : await startServer(path.join(ROOT, 'dist'), 0, '127.0.0.1');
+  const appUrl = remote ? (remote.endsWith('/') ? remote : `${remote}/`) : (server?.url ?? '').replace('localhost', '127.0.0.1');
   const origin = new URL(appUrl).origin;
+  if (remote) console.log(`Testing the deployed app at ${appUrl}`);
   // The whole browser process tree is closed and its temporary profile deleted
   // when the test passes, fails, throws or is stopped with Ctrl+C (scripts/browser.ts).
   const browser = await launchBrowser('safetycatch-scam-checker-smoke-', [
@@ -276,7 +284,7 @@ async function main(): Promise<void> {
     const readBack = await evaluate<string>(`document.querySelector('#check-input').value`);
     check('the text that was read is in the box to see and correct', readBack.includes('parcel') && readBack.includes('post-delivery-fee.example'), readBack.split(String.fromCharCode(10)).join(' | ').slice(0, 200));
     const readerStored = await evaluate<string[]>(`caches.keys().then((keys) => keys.find((k) => k.includes('-ocr-'))).then((name) => (name ? caches.open(name).then((c) => c.keys()).then((list) => list.map((r) => r.url)) : []))`);
-    check('only the reader and the needed language were stored, all from the app itself', readerStored.length === 3 && readerStored.every((u) => u.startsWith(`${origin}/ocr/`)) && readerStored.some((u) => u.endsWith('eng.traineddata.gz')) && readerRequests().every((u) => u.startsWith(origin)), readerStored.map((u) => u.slice(origin.length)).join(' '));
+    check('only the reader and the needed language were stored, all from the app itself', readerStored.length === 3 && readerStored.every((u) => u.startsWith(`${appUrl}ocr/`)) && readerStored.some((u) => u.endsWith('eng.traineddata.gz')) && readerRequests().every((u) => u.startsWith(origin)), readerStored.map((u) => u.slice(origin.length)).join(' '));
 
     // The same in Urdu: right-to-left letters need the Urdu reading data (downloaded now) and are harder to read.
     await goto('more', '#language');
@@ -307,10 +315,22 @@ async function main(): Promise<void> {
     await evaluate(`(() => { const i = document.querySelector('#check-input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
 
     // ---- 2. Shut the server down: everything from here on is offline -------------------
-    await server.close();
-    serverClosed = true;
+    if (server) {
+      await server.close();
+      serverClosed = true;
+    } else {
+      // A deployed site cannot be shut down: switch the page and every attached worker
+      // (the service worker included) to offline mode instead.
+      const offline = { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 };
+      const sessions = new Set(cdp.events.filter((e) => e.method === 'Target.attachedToTarget').map((e) => String(e.params['sessionId'])));
+      await s('Network.emulateNetworkConditions', offline);
+      for (const id of sessions) {
+        await cdp.send('Network.enable', {}, id).catch(() => undefined);
+        await cdp.send('Network.emulateNetworkConditions', offline, id).catch(() => undefined);
+      }
+    }
     await s('Page.reload', { ignoreCache: false });
-    check('works offline after the server is gone', await waitFor(`document.querySelector('#view-title')?.textContent === 'Check a message or link'`, 15000));
+    check(server ? 'works offline after the server is gone' : 'works offline (browser switched to offline mode)',await waitFor(`document.querySelector('#view-title')?.textContent === 'Check a message or link'`, 15000));
     check('page is controlled by the service worker', await evaluate<boolean>(`Boolean(navigator.serviceWorker.controller)`));
 
     // ---- 3. Paste or type to check ---------------------------------------------------
@@ -566,7 +586,7 @@ async function main(): Promise<void> {
     cdp.close();
     const left = await browser.close();
     if (left.length > 0) console.error(`Cleanup problem: ${left.join('; ')}`);
-    if (!serverClosed) await server.close();
+    if (server && !serverClosed) await server.close();
     rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
   const failed = results.filter((r) => !r.ok);
