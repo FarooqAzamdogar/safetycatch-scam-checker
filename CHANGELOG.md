@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Built with detection engine 0.1.15. New warnings people will see in the app:
+  - a scanned QR code whose link goes through someone else's redirect, a translation proxy or IPFS, or carries an email address ("This code hides where it really goes"; high when both);
+  - texts that ask you to "reply Y and reopen this message to activate the link";
+  - fake DMV and traffic-ticket texts that threaten your licence or credit score;
+  - recruiter messages that promise a daily pay figure.
+  New warnings come with translations in all seven languages (machine translation).
+
 ### Added
 
 - **Read the text in a screenshot.** When a picture (chosen on the scan screen or shared to the app) has no QR code, the app offers "Read the text in this picture". The text is read on the device by Tesseract (WebAssembly, tesseract.js 7.0.0) in the app's language plus English, then checked like a pasted message. The result says that the text came from a picture, and the text is put in the box on the first screen so it can be compared and corrected.
