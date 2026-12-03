@@ -1,12 +1,6 @@
-# Ready-to-use workflow that publishes the built app to GitHub Pages.
-#
-# It lives in docs/ on purpose, so that it does NOT run. To use it:
-#   1. Copy this file to .github/workflows/deploy-pages.yml
-#   2. In the repository settings choose  Pages -> Build and deployment -> Source: GitHub Actions
-#   3. Run it by hand (Actions -> Deploy to GitHub Pages -> Run workflow) or push a tag "v*"
+# Publishes the built app to GitHub Pages: https://safetycatch.github.io/safetycatch-scam-checker/
+# Runs by hand (Actions -> Deploy to GitHub Pages -> Run workflow) or on a pushed tag "v*".
 # See docs/DEPLOY.md for what GitHub Pages can and cannot do for this app.
-#
-# This workflow has not been executed yet.
 
 name: Deploy to GitHub Pages
 
