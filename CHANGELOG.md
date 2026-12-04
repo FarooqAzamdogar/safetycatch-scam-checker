@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Built with detection engine 0.1.16: "your bank account is blocked, send your ATM card number and PIN to this number" is now high risk in every app language ("Asks for your card number together with its PIN or security code"). Before, only the Urdu version was flagged; the other seven were low. A bank's own warning ("never share your card number and PIN") is not flagged.
 - Built with detection engine 0.1.15. New warnings people will see in the app:
   - a scanned QR code whose link goes through someone else's redirect, a translation proxy or IPFS, or carries an email address ("This code hides where it really goes"; high when both);
   - texts that ask you to "reply Y and reopen this message to activate the link";
