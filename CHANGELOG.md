@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Built with detection engine 0.1.17. New warning people will see: "Account scare that sends you to a link", for texts such as "Your account has been locked, recover it immediately, click the link below" or "Si no reconoce este acceso verifique inmediatamente:", in seven languages. These were low before when the link itself looked harmless. Links such as `amazn-verify.<tld>` (a misspelt brand next to "verify" or "login") are now high. On the IMC25 test half, 4,206 of 12,307 reported scam texts are flagged (was 3,886); no honest message in the benchmark sets is newly flagged.
 - Built with detection engine 0.1.16: "your bank account is blocked, send your ATM card number and PIN to this number" is now high risk in every app language ("Asks for your card number together with its PIN or security code"). Before, only the Urdu version was flagged; the other seven were low. A bank's own warning ("never share your card number and PIN") is not flagged.
 - Built with detection engine 0.1.15. New warnings people will see in the app:
   - a scanned QR code whose link goes through someone else's redirect, a translation proxy or IPFS, or carries an email address ("This code hides where it really goes"; high when both);
